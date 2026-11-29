@@ -251,3 +251,78 @@
   justify-content: space-between;
   align-items: center;
 }
+
+/* ---- prazo e prioridade ---- */
+
+.selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.6;
+  border: 1px solid currentColor;
+  color: var(--cor-texto-suave);
+}
+
+.prioridade-baixa { color: var(--prioridade-baixa); }
+.prioridade-media { color: var(--prioridade-media); }
+.prioridade-alta { color: var(--prioridade-alta); }
+
+/* Urgente se destaca com fundo cheio. */
+.prioridade-urgente {
+  color: #fff;
+  background: var(--prioridade-urgente);
+  border-color: var(--prioridade-urgente);
+}
+
+.prazo-atrasada {
+  color: #fff;
+  background: var(--prazo-atrasada);
+  border-color: var(--prazo-atrasada);
+}
+
+.prazo-hoje,
+.prazo-amanha { color: var(--prazo-hoje); }
+.prazo-semana { color: var(--prazo-proximo); }
+
+/* ---- formulário de nova tarefa ---- */
+
+.nova-tarefa {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--cor-superficie);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-cartao);
+}
+
+.linha-campos {
+  display: flex;
+  gap: 8px;
+}
+
+.linha-campos > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.linha-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.nova-tarefa .erro {
+  margin: 0;
+  font-size: 0.85rem;
+}

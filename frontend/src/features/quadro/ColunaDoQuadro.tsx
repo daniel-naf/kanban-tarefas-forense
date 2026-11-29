@@ -2,10 +2,10 @@ import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { criarTarefa, excluirColuna, renomearColuna } from '../../api/quadros'
 import { BotaoConfirmar } from '../../componentes/BotaoConfirmar'
-import { FormularioRapido } from '../../componentes/FormularioRapido'
 import { TituloEditavel } from '../../componentes/TituloEditavel'
 import type { Coluna, Tarefa } from '../../tipos/api'
 import { CartaoTarefa } from './CartaoTarefa'
+import { FormularioNovaTarefa } from './FormularioNovaTarefa'
 import { idArrastavelDaColuna } from './movimento'
 
 interface Props {
@@ -51,12 +51,7 @@ export function ColunaDoQuadro({ quadroId, coluna, aoMudar, aoAbrirTarefa, avisa
         </ul>
       </SortableContext>
 
-      <FormularioRapido
-        recolhido="+ Adicionar tarefa"
-        placeholder="Título da tarefa"
-        rotuloBotao="Adicionar"
-        aoEnviar={(titulo) => criarTarefa(quadroId, coluna.id, titulo).then(aoMudar)}
-      />
+      <FormularioNovaTarefa colunaId={coluna.id} aoCriar={(nova) => criarTarefa(quadroId, nova).then(aoMudar)} />
 
       <BotaoConfirmar
         className="excluir-coluna"

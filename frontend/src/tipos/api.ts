@@ -6,11 +6,16 @@ export interface QuadroResumo {
   criadoEm: string
 }
 
+export type Prioridade = 'BAIXA' | 'MEDIA' | 'ALTA' | 'URGENTE'
+
 export interface Tarefa {
   id: number
   colunaId: number
   titulo: string
   descricao: string | null
+  /** Só a data, no formato AAAA-MM-DD. */
+  prazo: string
+  prioridade: Prioridade
   versao: number
   criadoEm: string
   atualizadoEm: string

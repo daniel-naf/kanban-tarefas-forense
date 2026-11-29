@@ -1,4 +1,4 @@
-import type { Coluna, QuadroDetalhe, QuadroResumo, Tarefa } from '../tipos/api'
+import type { Coluna, Prioridade, QuadroDetalhe, QuadroResumo, Tarefa } from '../tipos/api'
 import { requisitar } from './cliente'
 
 // Quadros
@@ -24,8 +24,15 @@ export const renomearColuna = (id: number, nome: string) =>
 export const excluirColuna = (id: number) => requisitar<void>(`/colunas/${id}`, { metodo: 'DELETE' })
 
 // Tarefas
-export const criarTarefa = (quadroId: number, colunaId: number, titulo: string) =>
-  requisitar<Tarefa>(`/quadros/${quadroId}/tarefas`, { metodo: 'POST', corpo: { colunaId, titulo } })
+export interface NovaTarefa {
+  colunaId: number
+  titulo: string
+  prazo: string
+  prioridade: Prioridade
+}
+
+export const criarTarefa = (quadroId: number, nova: NovaTarefa) =>
+  requisitar<Tarefa>(`/quadros/${quadroId}/tarefas`, { metodo: 'POST', corpo: nova })
 
 export interface Movimento {
   colunaId: number
@@ -41,6 +48,8 @@ export const moverTarefa = (tarefaId: number, movimento: Movimento) =>
 export interface Edicao {
   titulo?: string
   descricao?: string | null
+  prazo?: string
+  prioridade?: Prioridade
   versao: number
 }
 

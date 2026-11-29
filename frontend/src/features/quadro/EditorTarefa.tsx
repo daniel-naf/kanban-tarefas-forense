@@ -3,7 +3,8 @@ import { ErroApi } from '../../api/cliente'
 import { editarTarefa, excluirTarefa, type Edicao } from '../../api/quadros'
 import { BotaoConfirmar } from '../../componentes/BotaoConfirmar'
 import { Dialogo } from '../../componentes/Dialogo'
-import type { Tarefa } from '../../tipos/api'
+import type { Prioridade, Tarefa } from '../../tipos/api'
+import { PRIORIDADES } from './prazoEPrioridade'
 
 interface Props {
   tarefa: Tarefa
@@ -18,6 +19,8 @@ const formatoDataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', t
 export function EditorTarefa({ tarefa, aoFechar, aoMudar }: Props) {
   const [titulo, setTitulo] = useState(tarefa.titulo)
   const [descricao, setDescricao] = useState(tarefa.descricao ?? '')
+  const [prazo, setPrazo] = useState(tarefa.prazo)
+  const [prioridade, setPrioridade] = useState<Prioridade>(tarefa.prioridade)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -40,7 +43,10 @@ export function EditorTarefa({ tarefa, aoFechar, aoMudar }: Props) {
     if (titulo.trim() !== tarefa.titulo) edicao.titulo = titulo
     const novaDescricao = descricao.trim() === '' ? null : descricao
     if ((novaDescricao?.trim() ?? null) !== tarefa.descricao) edicao.descricao = novaDescricao
-    if (edicao.titulo === undefined && edicao.descricao === undefined) {
+    if (prazo !== tarefa.prazo) edicao.prazo = prazo
+    if (prioridade !== tarefa.prioridade) edicao.prioridade = prioridade
+    if (Object.keys(edicao).length === 1) {
+      // Só a versão: nada mudou.
       aoFechar()
       return
     }
@@ -76,6 +82,32 @@ export function EditorTarefa({ tarefa, aoFechar, aoMudar }: Props) {
           Título
           <input className="campo" value={titulo} maxLength={200} required onChange={(e) => setTitulo(e.target.value)} />
         </label>
+        <div className="linha-campos">
+          <label>
+            Prazo
+            <input
+              type="date"
+              className="campo"
+              required
+              value={prazo}
+              onChange={(e) => setPrazo(e.target.value)}
+            />
+          </label>
+          <label>
+            Prioridade
+            <select
+              className="campo"
+              value={prioridade}
+              onChange={(e) => setPrioridade(e.target.value as Prioridade)}
+            >
+              {PRIORIDADES.map((p) => (
+                <option key={p.valor} value={p.valor}>
+                  {p.rotulo}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <label>
           Descrição
           <textarea
@@ -101,7 +133,7 @@ export function EditorTarefa({ tarefa, aoFechar, aoMudar }: Props) {
 
         <footer className="acoes">
           <BotaoConfirmar rotulo="Excluir tarefa" aoConfirmar={excluir} />
-          <button className="botao" disabled={salvando || !titulo.trim()}>
+          <button className="botao" disabled={salvando || !titulo.trim() || !prazo}>
             {salvando ? 'Salvando…' : 'Salvar'}
           </button>
         </footer>

@@ -208,3 +208,20 @@ a {
   margin: 0;
   font-size: 1.1rem;
 }
+
+/* ---- prioridade e prazo ---- */
+
+:root {
+  --prioridade-baixa: #64748b;
+  --prioridade-media: #2f5bd3;
+  --prioridade-alta: #c2410c;
+  --prioridade-urgente: #b42318;
+
+  --prazo-atrasada: #b42318;
+  --prazo-hoje: #c2410c;
+  --prazo-proximo: #a16207;
+}
+
+select.campo {
+  cursor: pointer;
+}
