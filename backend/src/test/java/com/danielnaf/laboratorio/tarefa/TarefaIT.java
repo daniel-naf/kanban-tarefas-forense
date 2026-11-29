@@ -18,6 +18,8 @@ import org.junit.jupiter.api.Test;
 /** Tarefas de ponta a ponta: criar, editar, mover (posição e concorrência) e excluir. */
 class TarefaIT extends ApiTeste {
 
+    private static final String PRAZO_E_PRIORIDADE = ",\"prazo\":\"2027-03-15\",\"prioridade\":\"MEDIA\"";
+
     private long quadro;
     private long aFazer;
     private long emAndamento;
@@ -37,13 +39,14 @@ class TarefaIT extends ApiTeste {
     void criaNoFimDaColuna() throws Exception {
         long a = criar(aFazer, "A");
         var resp = enviar(ANA, "POST", "/quadros/" + quadro + "/tarefas",
-                "{\"colunaId\":" + aFazer + ",\"titulo\":\" B \",\"descricao\":\"  \"}");
+                "{\"colunaId\":" + aFazer + ",\"titulo\":\" B \",\"descricao\":\"  \"" + PRAZO_E_PRIORIDADE + "}");
 
         assertThat(resp.statusCode()).isEqualTo(201);
         Map<String, Object> b = corpo(resp);
         assertThat(resp.headers().firstValue("Location")).hasValue("/api/tarefas/" + id(b));
         assertThat(b).containsEntry("titulo", "B").containsEntry("descricao", null)
-                .containsEntry("versao", 0).containsEntry("colunaId", (int) aFazer);
+                .containsEntry("versao", 0).containsEntry("colunaId", (int) aFazer)
+                .containsEntry("prazo", "2027-03-15").containsEntry("prioridade", "MEDIA");
         assertThat(titulos(aFazer)).containsExactly("A", "B");
         assertThat(a).isLessThan(id(b));
         assertThat(eventos("TAREFA_CRIADA")).isEqualTo(2);
@@ -56,7 +59,48 @@ class TarefaIT extends ApiTeste {
 
         assertThat(resp.statusCode()).isEqualTo(400);
         assertThat(mapas(corpo(resp).get("erros"))).extracting(e -> e.get("campo"))
-                .containsExactlyInAnyOrder("colunaId", "titulo", "descricao");
+                .containsExactlyInAnyOrder("colunaId", "titulo", "descricao", "prazo", "prioridade");
+    }
+
+    @Test
+    void prazoEPrioridadeInvalidos() throws Exception {
+        var resp = enviar(ANA, "POST", "/quadros/" + quadro + "/tarefas",
+                "{\"colunaId\":" + aFazer + ",\"titulo\":\"T\",\"prazo\":\"15/03/2027\",\"prioridade\":\"altissima\"}");
+
+        assertThat(resp.statusCode()).isEqualTo(400);
+        assertThat(mapas(corpo(resp).get("erros")))
+                .anySatisfy(e -> assertThat(e).containsEntry("campo", "prazo")
+                        .containsEntry("mensagem", "deve ser uma data no formato AAAA-MM-DD"))
+                .anySatisfy(e -> assertThat(e).containsEntry("campo", "prioridade")
+                        .containsEntry("mensagem", "deve ser um destes: BAIXA, MEDIA, ALTA, URGENTE"));
+        assertThat(numero("SELECT count(*) FROM tarefa")).isZero();
+    }
+
+    @Test
+    void editaPrazoEPrioridadeERegistraValoresAnteriores() throws Exception {
+        long t = criar(aFazer, "Prova de anatomia");
+
+        var resp = enviar(ANA, "PATCH", "/tarefas/" + t,
+                "{\"prazo\":\"2027-04-02\",\"prioridade\":\"URGENTE\",\"versao\":0}");
+
+        assertThat(resp.statusCode()).isEqualTo(200);
+        assertThat(corpo(resp)).containsEntry("prazo", "2027-04-02").containsEntry("prioridade", "URGENTE")
+                .containsEntry("versao", 1).containsEntry("titulo", "Prova de anatomia");
+        assertThat(texto("SELECT dados::text FROM evento WHERE tipo = 'TAREFA_EDITADA'"))
+                .contains("\"campos\": [\"prazo\", \"prioridade\"]")
+                .contains("\"prazoAnterior\": \"2027-03-15\"")
+                .contains("\"prioridadeAnterior\": \"MEDIA\"");
+    }
+
+    @Test
+    void prazoEPrioridadeNaoPodemSerApagados() throws Exception {
+        long t = criar(aFazer, "T");
+
+        var resp = enviar(ANA, "PATCH", "/tarefas/" + t, "{\"prazo\":null,\"prioridade\":null,\"versao\":0}");
+
+        assertThat(resp.statusCode()).isEqualTo(400);
+        assertThat(mapas(corpo(resp).get("erros"))).extracting(e -> e.get("campo"))
+                .containsExactlyInAnyOrder("prazo", "prioridade");
     }
 
     @Test
@@ -65,9 +109,9 @@ class TarefaIT extends ApiTeste {
         long colunaDoBeto = idDaColuna(criarQuadro(BETO, "Do Beto"), 0);
 
         var outroQuadro = enviar(ANA, "POST", "/quadros/" + quadro + "/tarefas",
-                "{\"colunaId\":" + idDaColuna(outroQuadroDaAna, 0) + ",\"titulo\":\"x\"}");
+                "{\"colunaId\":" + idDaColuna(outroQuadroDaAna, 0) + ",\"titulo\":\"x\"" + PRAZO_E_PRIORIDADE + "}");
         var doBeto = enviar(ANA, "POST", "/quadros/" + quadro + "/tarefas",
-                "{\"colunaId\":" + colunaDoBeto + ",\"titulo\":\"x\"}");
+                "{\"colunaId\":" + colunaDoBeto + ",\"titulo\":\"x\"" + PRAZO_E_PRIORIDADE + "}");
 
         assertThat(outroQuadro.statusCode()).isEqualTo(404);
         assertThat(doBeto.statusCode()).isEqualTo(404);
@@ -82,7 +126,7 @@ class TarefaIT extends ApiTeste {
             for (int i = 0; i < 16; i++) {
                 String titulo = "T" + i;
                 Callable<HttpResponse<String>> chamada = () -> enviar(ANA, "POST", "/quadros/" + quadro + "/tarefas",
-                        "{\"colunaId\":" + aFazer + ",\"titulo\":\"" + titulo + "\"}");
+                        "{\"colunaId\":" + aFazer + ",\"titulo\":\"" + titulo + "\"" + PRAZO_E_PRIORIDADE + "}");
                 respostas.add(pool.submit(chamada));
             }
             for (var r : respostas) {
@@ -112,7 +156,7 @@ class TarefaIT extends ApiTeste {
     @Test
     void descricaoAusenteMantemENulaLimpa() throws Exception {
         long t = id(corpo(enviar(ANA, "POST", "/quadros/" + quadro + "/tarefas",
-                "{\"colunaId\":" + aFazer + ",\"titulo\":\"T\",\"descricao\":\"detalhes\"}")));
+                "{\"colunaId\":" + aFazer + ",\"titulo\":\"T\",\"descricao\":\"detalhes\"" + PRAZO_E_PRIORIDADE + "}")));
 
         var soTitulo = corpo(enviar(ANA, "PATCH", "/tarefas/" + t, "{\"titulo\":\"T2\",\"versao\":0}"));
         var limpa = corpo(enviar(ANA, "PATCH", "/tarefas/" + t, "{\"descricao\":null,\"versao\":1}"));
@@ -305,7 +349,7 @@ class TarefaIT extends ApiTeste {
 
     private long criar(long coluna, String titulo) throws Exception {
         var resp = enviar(ANA, "POST", "/quadros/" + quadro + "/tarefas",
-                "{\"colunaId\":" + coluna + ",\"titulo\":\"" + titulo + "\"}");
+                "{\"colunaId\":" + coluna + ",\"titulo\":\"" + titulo + "\"" + PRAZO_E_PRIORIDADE + "}");
         assertThat(resp.statusCode()).isEqualTo(201);
         return id(corpo(resp));
     }

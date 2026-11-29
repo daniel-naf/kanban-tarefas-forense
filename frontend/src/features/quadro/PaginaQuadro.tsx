@@ -14,12 +14,15 @@ import {
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { buscarQuadro, criarColuna } from '../../api/quadros'
+import { Link, useNavigate, useParams } from 'react-router'
+import { buscarQuadro, criarColuna, excluirQuadro, renomearQuadro } from '../../api/quadros'
+import { BotaoConfirmar } from '../../componentes/BotaoConfirmar'
 import { FormularioRapido } from '../../componentes/FormularioRapido'
+import { TituloEditavel } from '../../componentes/TituloEditavel'
 import type { Coluna } from '../../tipos/api'
 import { ConteudoCartao } from './CartaoTarefa'
 import { ColunaDoQuadro } from './ColunaDoQuadro'
+import { EditorTarefa } from './EditorTarefa'
 import { localizar, moverTarefa, PREFIXO_COLUNA, vizinhos } from './movimento'
 import { useMoverTarefa } from './useMoverTarefa'
 import './quadro.css'
@@ -34,7 +37,10 @@ export function PaginaQuadro() {
   const [rascunho, setRascunho] = useState<Coluna[] | null>(null)
   const [arrastandoId, setArrastandoId] = useState<number | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  // Guardamos só o id: a tarefa em si vem sempre da versão mais recente do quadro.
+  const [tarefaAbertaId, setTarefaAbertaId] = useState<number | null>(null)
   const mover = useMoverTarefa(id, setAviso)
+  const navegar = useNavigate()
 
   // O aviso some sozinho depois de alguns segundos.
   useEffect(() => {
@@ -47,7 +53,11 @@ export function PaginaQuadro() {
   // Teclado: Tab até o cartão, Espaço para pegar, setas para mover, Espaço para soltar.
   const sensores = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      // Só Espaço pega/solta o cartão; Enter fica livre para abrir o editor.
+      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space'] },
+    }),
   )
 
   const recarregar = () => queryClient.invalidateQueries({ queryKey: ['quadro', id] })
@@ -63,6 +73,29 @@ export function PaginaQuadro() {
 
   const colunas = rascunho ?? quadro.data.colunas
   const tarefaArrastada = colunas.flatMap((c) => c.tarefas).find((t) => t.id === arrastandoId)
+  const tarefaAberta = quadro.data.colunas.flatMap((c) => c.tarefas).find((t) => t.id === tarefaAbertaId)
+
+  async function renomear(titulo: string) {
+    try {
+      await renomearQuadro(id, titulo)
+      await recarregar()
+      queryClient.invalidateQueries({ queryKey: ['quadros'] })
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : 'Não foi possível renomear o quadro.')
+      throw e
+    }
+  }
+
+  async function excluir() {
+    try {
+      await excluirQuadro(id)
+      queryClient.removeQueries({ queryKey: ['quadro', id] })
+      await queryClient.invalidateQueries({ queryKey: ['quadros'] })
+      navegar('/')
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : 'Não foi possível excluir o quadro.')
+    }
+  }
 
   /** Textos lidos por leitores de tela durante o arraste (o padrão do dnd-kit é em inglês). */
   const nomeDe = (alvoId: UniqueIdentifier) => {
@@ -140,7 +173,20 @@ export function PaginaQuadro() {
         <Link to="/" className="botao-texto">
           ← Quadros
         </Link>
-        <h1>{quadro.data.titulo}</h1>
+        <h1>
+          <TituloEditavel
+            valor={quadro.data.titulo}
+            maximo={100}
+            rotulo="Clique para renomear o quadro"
+            aoSalvar={renomear}
+          />
+        </h1>
+        <BotaoConfirmar
+          className="excluir-quadro"
+          rotulo="Excluir quadro"
+          confirmacao="Excluir quadro e todas as tarefas?"
+          aoConfirmar={excluir}
+        />
       </div>
 
       {aviso && (
@@ -163,7 +209,14 @@ export function PaginaQuadro() {
       >
         <div className="colunas">
           {colunas.map((coluna) => (
-            <ColunaDoQuadro key={coluna.id} quadroId={id} coluna={coluna} aoMudar={recarregar} />
+            <ColunaDoQuadro
+              key={coluna.id}
+              quadroId={id}
+              coluna={coluna}
+              aoMudar={recarregar}
+              aoAbrirTarefa={(t) => setTarefaAbertaId(t.id)}
+              avisar={setAviso}
+            />
           ))}
 
           <div className="coluna coluna-nova">
@@ -185,6 +238,15 @@ export function PaginaQuadro() {
           )}
         </DragOverlay>
       </DndContext>
+
+      {tarefaAberta && (
+        <EditorTarefa
+          key={tarefaAberta.id}
+          tarefa={tarefaAberta}
+          aoFechar={() => setTarefaAbertaId(null)}
+          aoMudar={recarregar}
+        />
+      )}
     </section>
   )
 }

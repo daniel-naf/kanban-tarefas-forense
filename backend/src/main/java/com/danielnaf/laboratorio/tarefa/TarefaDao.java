@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,8 +15,8 @@ import java.util.Optional;
 /** Acesso à tabela {@code tarefa}. Quem chama é responsável pela transação e pelos bloqueios (ADR 002). */
 public final class TarefaDao {
 
-    private static final String COLUNAS = "t.id, t.quadro_id, t.coluna_id, t.titulo, t.descricao, t.posicao, "
-            + "t.versao, t.criado_em, t.atualizado_em";
+    private static final String COLUNAS = "t.id, t.quadro_id, t.coluna_id, t.titulo, t.descricao, t.prazo, "
+            + "t.prioridade, t.posicao, t.versao, t.criado_em, t.atualizado_em";
 
     /** Tarefas do quadro ordenadas por posição dentro de cada coluna. */
     public List<TarefaResposta> listarPorQuadro(Connection c, long quadroId) throws SQLException {
@@ -40,18 +41,21 @@ public final class TarefaDao {
     }
 
     /** Insere no fim da coluna ({@code maior posição + ESPACO}). A coluna já deve estar travada. */
-    public Tarefa inserirNoFim(Connection c, long quadroId, long colunaId, String titulo, String descricao)
-            throws SQLException {
+    public Tarefa inserirNoFim(Connection c, long quadroId, long colunaId, String titulo, String descricao,
+                               LocalDate prazo, Prioridade prioridade) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement("""
-                INSERT INTO tarefa (quadro_id, coluna_id, titulo, descricao, posicao)
-                SELECT ?, ?, ?, ?, COALESCE(MAX(posicao), 0) + ? FROM tarefa WHERE coluna_id = ?
-                RETURNING id, quadro_id, coluna_id, titulo, descricao, posicao, versao, criado_em, atualizado_em""")) {
+                INSERT INTO tarefa (quadro_id, coluna_id, titulo, descricao, prazo, prioridade, posicao)
+                SELECT ?, ?, ?, ?, ?, ?, COALESCE(MAX(posicao), 0) + ? FROM tarefa WHERE coluna_id = ?
+                RETURNING id, quadro_id, coluna_id, titulo, descricao, prazo, prioridade, posicao, versao,
+                          criado_em, atualizado_em""")) {
             ps.setLong(1, quadroId);
             ps.setLong(2, colunaId);
             ps.setString(3, titulo);
             ps.setString(4, descricao);
-            ps.setBigDecimal(5, PosicaoService.ESPACO);
-            ps.setLong(6, colunaId);
+            ps.setObject(5, prazo);
+            ps.setString(6, prioridade.name());
+            ps.setBigDecimal(7, PosicaoService.ESPACO);
+            ps.setLong(8, colunaId);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return ler(rs);
@@ -139,7 +143,8 @@ public final class TarefaDao {
         try (PreparedStatement ps = c.prepareStatement("""
                 UPDATE tarefa SET coluna_id = ?, posicao = ?, versao = versao + 1, atualizado_em = now()
                 WHERE id = ?
-                RETURNING id, quadro_id, coluna_id, titulo, descricao, posicao, versao, criado_em, atualizado_em""")) {
+                RETURNING id, quadro_id, coluna_id, titulo, descricao, prazo, prioridade, posicao, versao,
+                          criado_em, atualizado_em""")) {
             ps.setLong(1, colunaId);
             ps.setBigDecimal(2, posicao);
             ps.setLong(3, id);
@@ -150,14 +155,19 @@ public final class TarefaDao {
         }
     }
 
-    public Tarefa editar(Connection c, long id, String titulo, String descricao) throws SQLException {
+    public Tarefa editar(Connection c, long id, String titulo, String descricao, LocalDate prazo,
+                         Prioridade prioridade) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement("""
-                UPDATE tarefa SET titulo = ?, descricao = ?, versao = versao + 1, atualizado_em = now()
+                UPDATE tarefa SET titulo = ?, descricao = ?, prazo = ?, prioridade = ?,
+                                  versao = versao + 1, atualizado_em = now()
                 WHERE id = ?
-                RETURNING id, quadro_id, coluna_id, titulo, descricao, posicao, versao, criado_em, atualizado_em""")) {
+                RETURNING id, quadro_id, coluna_id, titulo, descricao, prazo, prioridade, posicao, versao,
+                          criado_em, atualizado_em""")) {
             ps.setString(1, titulo);
             ps.setString(2, descricao);
-            ps.setLong(3, id);
+            ps.setObject(3, prazo);
+            ps.setString(4, prioridade.name());
+            ps.setLong(5, id);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return ler(rs);
@@ -186,6 +196,8 @@ public final class TarefaDao {
                 rs.getLong("coluna_id"),
                 rs.getString("titulo"),
                 rs.getString("descricao"),
+                rs.getObject("prazo", LocalDate.class),
+                Prioridade.valueOf(rs.getString("prioridade")),
                 rs.getBigDecimal("posicao"),
                 rs.getInt("versao"),
                 rs.getObject("criado_em", OffsetDateTime.class).toInstant(),

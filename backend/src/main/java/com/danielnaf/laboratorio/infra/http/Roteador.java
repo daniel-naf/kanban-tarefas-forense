@@ -2,6 +2,7 @@ package com.danielnaf.laboratorio.infra.http;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,7 @@ public final class Roteador {
     public record NaoEncontrada() implements Resultado {
     }
 
+    /** {@code permitidos} vem em ordem alfabética, para o header {@code Allow} ser sempre o mesmo. */
     public record MetodoNaoPermitido(Set<String> permitidos) implements Resultado {
     }
 
@@ -103,7 +105,7 @@ public final class Roteador {
         String[] partes = dividir(caminho == null ? "/" : caminho);
         Rota melhor = null;
         Map<String, String> parametrosMelhor = null;
-        Set<String> permitidos = new TreeSet<>();
+        TreeSet<String> permitidos = new TreeSet<>();
         for (Rota rota : rotas) {
             Map<String, String> parametros = rota.casar(partes);
             if (parametros == null) {
@@ -118,7 +120,7 @@ public final class Roteador {
         if (melhor != null) {
             return new Encontrada(melhor.handler(), Map.copyOf(parametrosMelhor));
         }
-        return permitidos.isEmpty() ? new NaoEncontrada() : new MetodoNaoPermitido(Set.copyOf(permitidos));
+        return permitidos.isEmpty() ? new NaoEncontrada() : new MetodoNaoPermitido(Collections.unmodifiableSortedSet(permitidos));
     }
 
     private static String[] dividir(String caminho) {

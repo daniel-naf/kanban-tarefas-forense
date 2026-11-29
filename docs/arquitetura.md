@@ -64,14 +64,14 @@ Versões estáveis conferidas no Maven Central e no npm em 29/11/2026.
 
 ## Modelo de dados
 
-Migração inicial: [`V1__esquema_inicial.sql`](../backend/src/main/resources/db/migration/V1__esquema_inicial.sql).
+Migrações: [`V1__esquema_inicial.sql`](../backend/src/main/resources/db/migration/V1__esquema_inicial.sql) e [`V2__prazo_e_prioridade.sql`](../backend/src/main/resources/db/migration/V2__prazo_e_prioridade.sql).
 
 | Tabela    | Campos principais                                                                               | Observações                                                       |
 |-----------|-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
 | `usuario` | id, email, senha_hash, nome, criado_em                                                          | E-mail único sem diferenciar maiúsculas; senha com BCrypt          |
 | `quadro`  | id, usuario_id, titulo, criado_em                                                               | Isolamento por usuário                                            |
 | `coluna`  | id, quadro_id, nome, posicao, criado_em                                                         | Nasce com A fazer, Em andamento, Concluído                        |
-| `tarefa`  | id, quadro_id, coluna_id, titulo, descricao, posicao, versao, criado_em, atualizado_em          | FK composta garante que a coluna é do mesmo quadro                 |
+| `tarefa`  | id, quadro_id, coluna_id, titulo, descricao, prazo (date), prioridade, posicao, versao, criado_em, atualizado_em | FK composta garante que a coluna é do mesmo quadro; prazo e prioridade obrigatórios |
 | `evento`  | id, quadro_id, usuario_id, tarefa_id (nullable), tipo, dados (jsonb), criado_em                 | `tarefa_id` vira `NULL` se a tarefa for excluída                  |
 
 ```mermaid
