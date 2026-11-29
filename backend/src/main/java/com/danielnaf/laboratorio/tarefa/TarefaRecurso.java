@@ -43,6 +43,8 @@ public final class TarefaRecurso {
         return new EdicaoTarefa(
                 corpo.has("titulo"), texto(corpo.get("titulo")),
                 corpo.has("descricao"), texto(corpo.get("descricao")),
+                corpo.has("prazo"), texto(corpo.get("prazo")),
+                corpo.has("prioridade"), texto(corpo.get("prioridade")),
                 inteiro(corpo.get("versao")));
     }
 

@@ -96,7 +96,7 @@ class BancoIT {
         executar("INSERT INTO quadro (usuario_id, titulo) VALUES (1, 'Outro')");
 
         assertThatThrownBy(() -> executar(
-                "INSERT INTO tarefa (quadro_id, coluna_id, titulo, posicao) VALUES (2, 1, 'Intrusa', 1000)"))
+                "INSERT INTO tarefa (quadro_id, coluna_id, titulo, posicao, prazo, prioridade) VALUES (2, 1, 'Intrusa', 1000, DATE '2027-03-15', 'MEDIA')"))
                 .isInstanceOf(SQLException.class)
                 .satisfies(e -> assertThat(((SQLException) e).getSQLState()).isEqualTo("23503"));
     }
@@ -124,7 +124,7 @@ class BancoIT {
         executar("INSERT INTO usuario (email, senha_hash, nome) VALUES ('a@x.com','h','A')");
         executar("INSERT INTO quadro (usuario_id, titulo) VALUES (1, 'Q')");
         executar("INSERT INTO coluna (quadro_id, nome, posicao) VALUES (1, 'A fazer', 1000)");
-        executar("INSERT INTO tarefa (quadro_id, coluna_id, titulo, posicao) VALUES (1, 1, 'T', 1000)");
+        executar("INSERT INTO tarefa (quadro_id, coluna_id, titulo, posicao, prazo, prioridade) VALUES (1, 1, 'T', 1000, DATE '2027-03-15', 'MEDIA')");
         executar("""
                 INSERT INTO evento (quadro_id, usuario_id, tarefa_id, tipo, dados)
                 VALUES (1, 1, 1, 'TAREFA_CRIADA', '{"titulo":"T"}'::jsonb)""");

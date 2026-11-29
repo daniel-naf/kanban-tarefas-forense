@@ -57,8 +57,8 @@ class QuadroIT extends ApiTeste {
         long aFazer = idDaColuna(quadro, 0);
         long emAndamento = idDaColuna(quadro, 1);
         BancoTeste.executar("""
-                INSERT INTO tarefa (quadro_id, coluna_id, titulo, posicao) VALUES
-                (%1$d, %2$d, 'segunda', 2000), (%1$d, %2$d, 'primeira', 1000), (%1$d, %3$d, 'outra', 1000)"""
+                INSERT INTO tarefa (quadro_id, coluna_id, titulo, posicao, prazo, prioridade) VALUES
+                (%1$d, %2$d, 'segunda', 2000, DATE '2027-03-15', 'MEDIA'), (%1$d, %2$d, 'primeira', 1000, DATE '2027-03-15', 'MEDIA'), (%1$d, %3$d, 'outra', 1000, DATE '2027-03-15', 'MEDIA')"""
                 .formatted(quadro, aFazer, emAndamento));
 
         Map<String, Object> q = corpo(enviar(ANA, "GET", "/quadros/" + quadro, null));
@@ -108,7 +108,7 @@ class QuadroIT extends ApiTeste {
     @Test
     void excluiQuadroComTudoDentro() throws Exception {
         long quadro = criarQuadro(ANA, "Q");
-        BancoTeste.executar("INSERT INTO tarefa (quadro_id, coluna_id, titulo, posicao) VALUES (%d, %d, 't', 1000)"
+        BancoTeste.executar("INSERT INTO tarefa (quadro_id, coluna_id, titulo, posicao, prazo, prioridade) VALUES (%d, %d, 't', 1000, DATE '2027-03-15', 'MEDIA')"
                 .formatted(quadro, idDaColuna(quadro, 0)));
 
         var resp = enviar(ANA, "DELETE", "/quadros/" + quadro, null);
@@ -184,7 +184,7 @@ class QuadroIT extends ApiTeste {
     void naoExcluiColunaComTarefas() throws Exception {
         long quadro = criarQuadro(ANA, "Q");
         long coluna = idDaColuna(quadro, 0);
-        BancoTeste.executar("INSERT INTO tarefa (quadro_id, coluna_id, titulo, posicao) VALUES (%d, %d, 't', 1000)"
+        BancoTeste.executar("INSERT INTO tarefa (quadro_id, coluna_id, titulo, posicao, prazo, prioridade) VALUES (%d, %d, 't', 1000, DATE '2027-03-15', 'MEDIA')"
                 .formatted(quadro, coluna));
 
         var resp = enviar(ANA, "DELETE", "/colunas/" + coluna, null);

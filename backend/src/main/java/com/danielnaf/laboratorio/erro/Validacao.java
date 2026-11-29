@@ -1,6 +1,9 @@
 package com.danielnaf.laboratorio.erro;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -30,6 +33,36 @@ public final class Validacao {
         String aparado = valor.strip();
         verificarTamanho(campo, aparado, 1, max);
         return aparado;
+    }
+
+    /** Data obrigatória no formato ISO {@code AAAA-MM-DD}. Devolve {@code null} se inválida (o erro fica registrado). */
+    public LocalDate data(String campo, String valor) {
+        if (valor == null || valor.isBlank()) {
+            erro(campo, "é obrigatório");
+            return null;
+        }
+        try {
+            return LocalDate.parse(valor.strip());
+        } catch (DateTimeParseException e) {
+            erro(campo, "deve ser uma data no formato AAAA-MM-DD");
+            return null;
+        }
+    }
+
+    /** Um dos valores de {@code opcoes}, obrigatório. */
+    public <E extends Enum<E>> E opcao(String campo, String valor, Class<E> tipo) {
+        if (valor == null || valor.isBlank()) {
+            erro(campo, "é obrigatório");
+            return null;
+        }
+        for (E constante : tipo.getEnumConstants()) {
+            if (constante.name().equals(valor.strip())) {
+                return constante;
+            }
+        }
+        erro(campo, "deve ser um destes: " + String.join(", ",
+                Arrays.stream(tipo.getEnumConstants()).map(Enum::name).toList()));
+        return null;
     }
 
     /** Valor que precisa estar presente (ids e versões no corpo). */
