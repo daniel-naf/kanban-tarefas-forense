@@ -52,6 +52,16 @@ class RoteadorTest {
     }
 
     @Test
+    void permitidosSaemSempreEmOrdemAlfabetica() {
+        Roteador r = new Roteador().put("/x", a).get("/x", a).delete("/x", a).patch("/x", a);
+
+        for (int i = 0; i < 20; i++) {
+            var resultado = (Roteador.MetodoNaoPermitido) r.resolver("POST", "/x");
+            assertThat(resultado.permitidos()).containsExactly("DELETE", "GET", "PATCH", "PUT");
+        }
+    }
+
+    @Test
     void literalVenceParametro() {
         Roteador r = new Roteador().get("/quadros/{id}", a).get("/quadros/exportar", b);
 
