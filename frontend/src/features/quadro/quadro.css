@@ -1,0 +1,198 @@
+/* ---- lista de quadros ---- */
+
+.lista-quadros {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.lista-quadros h1 {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+.formulario-rapido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.formulario-rapido .campo {
+  flex: 1;
+  min-width: 0;
+}
+
+.formulario-rapido .erro {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.lista-quadros .formulario-rapido {
+  max-width: 480px;
+  margin-bottom: 24px;
+}
+
+.grade-quadros {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.cartao-quadro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  min-height: 96px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-cartao);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.cartao-quadro:hover {
+  border-color: var(--cor-destaque);
+}
+
+.cartao-quadro small {
+  color: var(--cor-texto-suave);
+}
+
+/* ---- quadro ---- */
+
+.pagina-quadro {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.topo-quadro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.topo-quadro h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.colunas {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+}
+
+.coluna {
+  flex: 0 0 var(--largura-coluna);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--cor-coluna);
+  border-radius: var(--raio);
+}
+
+.coluna-nova {
+  background: transparent;
+  border: 1px dashed var(--cor-borda);
+}
+
+.cabecalho-coluna {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.cabecalho-coluna h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.contador {
+  min-width: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.08);
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+.cartoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 8px;
+}
+
+.cartao {
+  padding: 10px 12px;
+  background: var(--cor-superficie);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-cartao);
+}
+
+.titulo-cartao {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.descricao-cartao {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---- arrastar e soltar ---- */
+
+.cartao {
+  cursor: grab;
+}
+
+.cartao:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+/* O lugar de onde o cartão saiu (e para onde vai): fica como uma "sombra" na lista. */
+.cartao-fantasma {
+  opacity: 0.35;
+}
+
+/* O cartão que acompanha o cursor. */
+.cartao-arrastando {
+  cursor: grabbing;
+  box-shadow: 0 10px 24px rgb(16 24 40 / 0.22);
+  transform: rotate(2deg);
+}
+
+.coluna-alvo {
+  outline: 2px dashed var(--cor-destaque);
+  outline-offset: -2px;
+}
+
+.faixa-aviso {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--raio);
+  background: #fdecea;
+  color: var(--cor-erro);
+  border: 1px solid #f5c2bd;
+}

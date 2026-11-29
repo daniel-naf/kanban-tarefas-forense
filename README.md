@@ -36,6 +36,14 @@ java -jar target/kanban-forense.jar
 curl http://localhost:8080/api/saude
 ```
 
+Front-end, em outro terminal (com a API rodando):
+
+```bash
+cd frontend
+npm install
+npm run dev                       # abre em http://localhost:5173, com /api repassado para a porta 8080
+```
+
 No Windows, use `mvnw.cmd`. Se aparecer `Unable to establish loopback connection`, o Java não está conseguindo criar sockets internos na pasta Temp. Aponte-o para uma pasta curta e sem espaços:
 
 ```powershell
