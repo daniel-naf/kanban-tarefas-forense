@@ -12,6 +12,9 @@ import java.util.Optional;
 /** Visão da requisição para os handlers: parâmetros de caminho, query e corpo JSON. */
 public final class Requisicao {
 
+    /** Atributo da requisição com o id ({@code Long}) do usuário autenticado. */
+    public static final String ATRIBUTO_USUARIO = "kanban.usuarioId";
+
     private final HttpServletRequest servlet;
     private final Map<String, String> parametros;
     private final Json json;
@@ -62,6 +65,17 @@ public final class Requisicao {
         } catch (JacksonException e) {
             throw ApiException.jsonInvalido();
         }
+    }
+
+    /**
+     * Id do usuário autenticado, colocado como atributo da requisição por um filtro
+     * ({@code FiltroUsuarioDev} hoje, {@code FiltroJwt} a partir da autenticação).
+     */
+    public long usuarioId() {
+        if (servlet.getAttribute(ATRIBUTO_USUARIO) instanceof Long id) {
+            return id;
+        }
+        throw ApiException.naoAutenticado();
     }
 
     public String metodo() {

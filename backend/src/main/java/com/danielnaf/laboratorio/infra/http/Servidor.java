@@ -1,6 +1,7 @@
 package com.danielnaf.laboratorio.infra.http;
 
 import com.danielnaf.laboratorio.infra.Json;
+import jakarta.servlet.Filter;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -8,6 +9,8 @@ import java.nio.file.Path;
 import org.apache.catalina.Context;
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.startup.Tomcat;
+import org.apache.tomcat.util.descriptor.web.FilterDef;
+import org.apache.tomcat.util.descriptor.web.FilterMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,7 +25,8 @@ public final class Servidor implements AutoCloseable {
         this.tomcat = tomcat;
     }
 
-    public static Servidor iniciar(int porta, Roteador roteador, Json json) {
+    /** Os filtros são aplicados em {@code /api/*}, na ordem recebida, antes do ApiServlet. */
+    public static Servidor iniciar(int porta, Roteador roteador, Json json, Filter... filtros) {
         try {
             Path base = Files.createTempDirectory("kanban-tomcat");
             Tomcat tomcat = new Tomcat();
@@ -31,6 +35,17 @@ public final class Servidor implements AutoCloseable {
             tomcat.getConnector();
 
             Context contexto = tomcat.addContext("", base.toAbsolutePath().toString());
+            for (int i = 0; i < filtros.length; i++) {
+                String nome = "filtro-" + i + "-" + filtros[i].getClass().getSimpleName();
+                FilterDef definicao = new FilterDef();
+                definicao.setFilterName(nome);
+                definicao.setFilter(filtros[i]);
+                contexto.addFilterDef(definicao);
+                FilterMap mapeamento = new FilterMap();
+                mapeamento.setFilterName(nome);
+                mapeamento.addURLPattern("/api/*");
+                contexto.addFilterMap(mapeamento);
+            }
             Tomcat.addServlet(contexto, "api", new ApiServlet(roteador, json));
             contexto.addServletMappingDecoded("/api/*", "api");
 

@@ -3,44 +3,31 @@ package com.danielnaf.laboratorio.infra;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.zaxxer.hikari.HikariDataSource;
+import com.danielnaf.laboratorio.BancoTeste;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import org.junit.jupiter.api.AfterAll;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Migração V1 e Transacao contra PostgreSQL real. Pulado se não houver Docker. */
-@Testcontainers(disabledWithoutDocker = true)
+/** Migração V1 e Transacao contra PostgreSQL real (ver {@link BancoTeste}). */
 class BancoIT {
 
-    @Container
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
-
-    private static HikariDataSource dataSource;
+    private static DataSource dataSource;
     private static Transacao transacao;
 
     @BeforeAll
-    static void migrar() {
-        dataSource = Banco.criarPool(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
-        Banco.migrar(dataSource);
+    static void preparar() {
+        dataSource = BancoTeste.dataSource();
         transacao = new Transacao(dataSource);
     }
 
-    @AfterAll
-    static void fechar() {
-        dataSource.close();
-    }
-
     @BeforeEach
-    void limpar() throws SQLException {
-        executar("TRUNCATE usuario RESTART IDENTITY CASCADE");
+    void limpar() {
+        BancoTeste.limpar();
     }
 
     @Test
