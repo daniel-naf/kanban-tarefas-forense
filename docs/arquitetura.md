@@ -175,7 +175,10 @@ Lida de variáveis de ambiente (modelo em [`.env.example`](../.env.example)):
 ## Testes
 
 - **Unitários** (`*Test`, `mvn test`): `PosicaoService`, `CsvWriter`, `JwtService`, `Roteador`.
-- **Integração** (`*IT`, `mvn verify`): PostgreSQL 16 via Testcontainers, Flyway aplicado, Tomcat embutido em porta aleatória e chamadas com `java.net.http.HttpClient`. Inclui o teste de isolamento entre dois usuários e o de conflito de versão. Precisa de Docker.
+- **Integração** (`*IT`, `mvn verify`): PostgreSQL 16, Flyway aplicado, Tomcat embutido em porta aleatória e chamadas com `java.net.http.HttpClient`. Inclui o teste de isolamento entre dois usuários e o de conflito de versão. O banco vem do `BancoTeste`: se `TESTE_DB_URL` (e `TESTE_DB_USUARIO`/`TESTE_DB_SENHA`) estiver definida, usa esse PostgreSQL, **apagando o schema `public`**; senão, sobe um contêiner com Testcontainers; sem Docker, os testes são pulados.
+- **Usuário nos testes**: os `*IT` trocam o filtro de autenticação por um que lê o header `X-Usuario`, para simular dois usuários.
+
+Até a autenticação (semana 3), o `FiltroUsuarioDev` atribui toda requisição ao usuário `dev@kanban.local`, criado na inicialização.
 
 ## Cronograma
 

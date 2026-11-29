@@ -1,6 +1,7 @@
 package com.danielnaf.laboratorio;
 
 import com.danielnaf.laboratorio.erro.ApiException;
+import com.danielnaf.laboratorio.historico.EventoDao;
 import com.danielnaf.laboratorio.infra.Banco;
 import com.danielnaf.laboratorio.infra.Config;
 import com.danielnaf.laboratorio.infra.Json;
@@ -8,8 +9,16 @@ import com.danielnaf.laboratorio.infra.Transacao;
 import com.danielnaf.laboratorio.infra.http.Resposta;
 import com.danielnaf.laboratorio.infra.http.Roteador;
 import com.danielnaf.laboratorio.infra.http.Servidor;
+import com.danielnaf.laboratorio.quadro.ColunaDao;
+import com.danielnaf.laboratorio.quadro.QuadroDao;
+import com.danielnaf.laboratorio.quadro.QuadroRecurso;
+import com.danielnaf.laboratorio.quadro.QuadroService;
+import com.danielnaf.laboratorio.seguranca.FiltroUsuarioDev;
+import com.danielnaf.laboratorio.tarefa.TarefaDao;
+import com.danielnaf.laboratorio.usuario.UsuarioDao;
 import com.zaxxer.hikari.HikariDataSource;
 import java.util.Map;
+import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,8 +35,13 @@ public final class Aplicacao {
         HikariDataSource dataSource = Banco.criarPool(config);
         Banco.migrar(dataSource);
 
-        Roteador roteador = rotas(new Transacao(dataSource));
-        Servidor servidor = Servidor.iniciar(config.porta(), roteador, new Json());
+        Json json = new Json();
+        long usuarioDev = new Transacao(dataSource).executar(c -> new UsuarioDao().garantirUsuarioDev(c));
+        log.warn("Autenticação ainda não implementada: todas as requisições usam o usuário {} (id {})",
+                UsuarioDao.EMAIL_DEV, usuarioDev);
+
+        Servidor servidor = Servidor.iniciar(config.porta(), rotas(dataSource, json), json,
+                new FiltroUsuarioDev(usuarioDev));
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             servidor.close();
@@ -38,9 +52,13 @@ public final class Aplicacao {
         servidor.aguardar();
     }
 
-    /** Todas as rotas da API. Cada feature registra as suas aqui conforme for implementada. */
-    static Roteador rotas(Transacao transacao) {
-        return new Roteador()
+    /** Monta todas as dependências e rotas da API. Usado também pelos testes de integração. */
+    public static Roteador rotas(DataSource dataSource, Json json) {
+        Transacao transacao = new Transacao(dataSource);
+        EventoDao eventos = new EventoDao(json);
+        QuadroService quadros = new QuadroService(transacao, new QuadroDao(), new ColunaDao(), new TarefaDao(), eventos);
+
+        Roteador roteador = new Roteador()
                 .get("/saude", req -> {
                     boolean ok = transacao.executar(conexao -> conexao.isValid(2));
                     if (!ok) {
@@ -49,5 +67,7 @@ public final class Aplicacao {
                     }
                     return Resposta.ok(Map.of("status", "ok"));
                 });
+        new QuadroRecurso(quadros).registrar(roteador);
+        return roteador;
     }
 }

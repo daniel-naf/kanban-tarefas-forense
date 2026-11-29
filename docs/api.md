@@ -187,7 +187,7 @@ Entra no fim do quadro. Devolve `{ id, nome, tarefas: [] }`. Evento: `COLUNA_CRI
 { "nome": "Em revisão" }
 ```
 
-Evento: `COLUNA_RENOMEADA`.
+Devolve `{ id, nome }`. Evento: `COLUNA_RENOMEADA` (só se o nome mudou).
 
 ### `DELETE /api/colunas/{id}` → `204`
 

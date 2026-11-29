@@ -31,7 +31,7 @@ Pré-requisitos: JDK 25, Docker e, para o front, Node.js 22+. O Maven vem pelo w
 cp .env.example .env              # e preencha JWT_SEGREDO
 docker compose up -d              # sobe o PostgreSQL
 cd backend
-./mvnw verify                     # testes unitários e de integração (sem Docker, os de integração são pulados)
+./mvnw verify                     # unitários + integração (sem Docker nem TESTE_DB_URL, os de integração são pulados)
 java -jar target/kanban-forense.jar
 curl http://localhost:8080/api/saude
 ```

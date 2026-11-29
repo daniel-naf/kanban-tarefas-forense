@@ -44,6 +44,11 @@ public class ApiException extends RuntimeException {
                 "O recurso não existe ou não pertence a você.");
     }
 
+    public static ApiException naoAutenticado() {
+        return new ApiException(401, "NAO_AUTENTICADO", "Não autenticado",
+                "Envie um token válido no header Authorization.");
+    }
+
     public static ApiException rotaInexistente() {
         return new ApiException(404, "ROTA_INEXISTENTE", "Rota inexistente",
                 "Nenhuma rota corresponde a este caminho.");
