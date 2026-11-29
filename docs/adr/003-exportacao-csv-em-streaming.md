@@ -1,16 +1,22 @@
 # ADR 003: Exportação CSV em streaming
 
-**Status:** aceito
+**Status:** aceito (revisado em 29/11/2026 para Servlet/JDBC e Excel pt-BR)
 
 ## Contexto
 
-A exportação de um quadro com muitas tarefas não deve carregar tudo na memória antes de responder.
+A exportação de um quadro com muitas tarefas não deve carregar tudo na memória antes de responder. O arquivo será aberto principalmente no Excel em português, que usa `;` como separador de lista.
 
 ## Decisão
 
-O endpoint `/api/quadros/{id}/exportar.csv` usa `StreamingResponseBody`, escrevendo linha a linha. O conteúdo segue a RFC 4180 (escape de aspas, vírgulas e quebras de linha) e começa com BOM UTF-8 para o Excel exibir acentos corretamente.
+- **Streaming de ponta a ponta**: o `ExportacaoRecurso` escreve direto no `response.getWriter()`, linha a linha. Na leitura, a conexão fica com `autoCommit = false` e `setFetchSize(500)`; sem isso, o driver do PostgreSQL carrega o resultado inteiro na memória.
+- **Formato**: regras de escape da RFC 4180 — campo com separador, aspas, `\r` ou `\n` vai entre aspas, e aspas internas são duplicadas. Linhas terminam em `\r\n`. O arquivo começa com BOM UTF-8 para o Excel exibir acentos.
+- **Separador**: `;` por padrão, `,` com `?separador=virgula`. Não usamos a linha `sep=;`, porque ela faz o Excel ignorar o BOM.
+- **Injeção de fórmula**: campos de texto que começam com `=`, `+`, `-`, `@`, tab ou `\r` recebem um `'` na frente (recomendação OWASP para CSV injection).
+- **Datas**: `dd/MM/yyyy HH:mm` no fuso informado em `?fuso=` (padrão `America/Sao_Paulo`).
+- **Cabeçalhos**: os headers HTTP são definidos antes da primeira escrita. Se falhar no meio, o erro só vai para o log, porque a resposta já foi enviada.
 
 ## Consequências
 
 - Uso de memória constante, independente do tamanho do quadro.
-- A lógica de escape fica no `CsvWriter`, com testes unitários próprios.
+- A lógica de escape, separador e proteção contra fórmula fica no `CsvWriter`, que recebe um `Writer` e tem testes unitários próprios.
+- O arquivo não é RFC 4180 estrito quando o separador é `;`, mas abre corretamente no Excel pt-BR, que é o caso de uso principal.
