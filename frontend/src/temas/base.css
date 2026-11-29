@@ -129,3 +129,82 @@ a {
 .erro {
   color: var(--cor-erro);
 }
+
+/* ---- ações destrutivas (dois cliques) ---- */
+
+.botao-perigo {
+  border: 1px solid transparent;
+  background: none;
+  padding: 6px 10px;
+  border-radius: var(--raio);
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.botao-perigo:hover,
+.botao-perigo.armado {
+  color: var(--cor-erro);
+  border-color: currentColor;
+}
+
+.botao-perigo.armado {
+  background: #fdecea;
+  font-weight: 600;
+}
+
+/* ---- texto que vira campo ao clicar ---- */
+
+.titulo-editavel {
+  border: none;
+  background: none;
+  padding: 2px 6px;
+  margin: 0 -6px;
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+
+.titulo-editavel:hover {
+  background: rgb(0 0 0 / 0.06);
+}
+
+.titulo-editavel-campo {
+  font: inherit;
+  padding: 2px 6px;
+}
+
+/* ---- janela modal ---- */
+
+.dialogo {
+  width: min(560px, calc(100vw - 32px));
+  padding: 0;
+  border: none;
+  border-radius: calc(var(--raio) * 1.5);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: 0 24px 48px rgb(16 24 40 / 0.25);
+}
+
+.dialogo::backdrop {
+  background: rgb(16 24 40 / 0.45);
+}
+
+.dialogo-caixa {
+  padding: 20px 24px 24px;
+}
+
+.dialogo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.dialogo-topo h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}

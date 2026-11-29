@@ -9,9 +9,19 @@ export const buscarQuadro = (id: number) => requisitar<QuadroDetalhe>(`/quadros/
 export const criarQuadro = (titulo: string) =>
   requisitar<QuadroDetalhe>('/quadros', { metodo: 'POST', corpo: { titulo } })
 
+export const renomearQuadro = (id: number, titulo: string) =>
+  requisitar<QuadroResumo>(`/quadros/${id}`, { metodo: 'PUT', corpo: { titulo } })
+
+export const excluirQuadro = (id: number) => requisitar<void>(`/quadros/${id}`, { metodo: 'DELETE' })
+
 // Colunas
 export const criarColuna = (quadroId: number, nome: string) =>
   requisitar<Coluna>(`/quadros/${quadroId}/colunas`, { metodo: 'POST', corpo: { nome } })
+
+export const renomearColuna = (id: number, nome: string) =>
+  requisitar<{ id: number; nome: string }>(`/colunas/${id}`, { metodo: 'PATCH', corpo: { nome } })
+
+export const excluirColuna = (id: number) => requisitar<void>(`/colunas/${id}`, { metodo: 'DELETE' })
 
 // Tarefas
 export const criarTarefa = (quadroId: number, colunaId: number, titulo: string) =>
@@ -26,3 +36,16 @@ export interface Movimento {
 
 export const moverTarefa = (tarefaId: number, movimento: Movimento) =>
   requisitar<Tarefa>(`/tarefas/${tarefaId}/mover`, { metodo: 'POST', corpo: movimento })
+
+/** Só os campos presentes são alterados; `descricao: null` limpa a descrição. */
+export interface Edicao {
+  titulo?: string
+  descricao?: string | null
+  versao: number
+}
+
+export const editarTarefa = (tarefaId: number, edicao: Edicao) =>
+  requisitar<Tarefa>(`/tarefas/${tarefaId}`, { metodo: 'PATCH', corpo: edicao })
+
+export const excluirTarefa = (tarefaId: number, versao: number) =>
+  requisitar<void>(`/tarefas/${tarefaId}?versao=${versao}`, { metodo: 'DELETE' })
