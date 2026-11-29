@@ -1,0 +1,131 @@
+/*
+ * Tema base (neutro). Todas as cores e medidas vêm destas variáveis:
+ * o tema forense (semana 6) e o alternativo só vão trocar os valores.
+ */
+:root {
+  --cor-fundo: #f3f4f6;
+  --cor-superficie: #ffffff;
+  --cor-coluna: #e7e9ee;
+  --cor-texto: #1f2430;
+  --cor-texto-suave: #5d6475;
+  --cor-borda: #d5d9e0;
+  --cor-destaque: #2f5bd3;
+  --cor-destaque-texto: #ffffff;
+  --cor-erro: #b42318;
+
+  --raio: 8px;
+  --sombra-cartao: 0 1px 2px rgb(16 24 40 / 0.08);
+  --fonte: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --largura-coluna: 280px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fonte);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  line-height: 1.4;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+/* ---- moldura ---- */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  height: 56px;
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.marca {
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+
+.marca span {
+  color: var(--cor-destaque);
+}
+
+.conteudo {
+  flex: 1;
+  padding: 24px;
+  min-width: 0;
+}
+
+/* ---- elementos comuns ---- */
+
+.botao {
+  border: none;
+  border-radius: var(--raio);
+  padding: 8px 14px;
+  background: var(--cor-destaque);
+  color: var(--cor-destaque-texto);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.botao-texto {
+  border: none;
+  background: none;
+  padding: 6px 8px;
+  border-radius: var(--raio);
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+  text-align: left;
+}
+
+.botao-texto:hover {
+  background: rgb(0 0 0 / 0.06);
+}
+
+.campo {
+  width: 100%;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 8px 10px;
+  background: var(--cor-superficie);
+}
+
+.campo:focus {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: -1px;
+}
+
+.aviso {
+  color: var(--cor-texto-suave);
+}
+
+.erro {
+  color: var(--cor-erro);
+}
