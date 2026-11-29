@@ -159,3 +159,40 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* ---- arrastar e soltar ---- */
+
+.cartao {
+  cursor: grab;
+}
+
+.cartao:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+/* O lugar de onde o cartão saiu (e para onde vai): fica como uma "sombra" na lista. */
+.cartao-fantasma {
+  opacity: 0.35;
+}
+
+/* O cartão que acompanha o cursor. */
+.cartao-arrastando {
+  cursor: grabbing;
+  box-shadow: 0 10px 24px rgb(16 24 40 / 0.22);
+  transform: rotate(2deg);
+}
+
+.coluna-alvo {
+  outline: 2px dashed var(--cor-destaque);
+  outline-offset: -2px;
+}
+
+.faixa-aviso {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--raio);
+  background: #fdecea;
+  color: var(--cor-erro);
+  border: 1px solid #f5c2bd;
+}
