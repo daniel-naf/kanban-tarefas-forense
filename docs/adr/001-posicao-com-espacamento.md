@@ -17,7 +17,9 @@ A coluna `posicao` é `numeric(20,10)` e as tarefas recebem valores espaçados d
 | só `proximoId` (início)    | `proximo - ESPACO` (pode ser negativa)|
 | ambos                      | `(anterior + proximo) / 2`           |
 
-Validações (falha → `409 VIZINHOS_INVALIDOS`): os vizinhos existem, estão na coluna destino, não são a própria tarefa e `anterior < proximo`.
+Validações (falha → `409 VIZINHOS_INVALIDOS`): os vizinhos existem, estão na coluna destino, não são a própria tarefa, `anterior < proximo` e são **adjacentes**: nenhuma outra tarefa da coluna fica entre eles (ou antes de `proximo`, ou depois de `anterior`, nas pontas; sem vizinhos, a coluna precisa estar vazia). Vizinhos não adjacentes significam que o cliente está com o quadro desatualizado; aceitar o pedido colocaria a tarefa num lugar diferente do que o usuário viu.
+
+Reindexar não altera a `versao` das outras tarefas: a ordem que o usuário vê continua a mesma.
 
 Se `proximo - anterior < LIMITE = 0,000001`, a coluna é **reindexada** (`ESPACO`, `2 × ESPACO`, … na ordem atual) dentro da mesma transação, e o cálculo é refeito. Com espaçamento 1000, isso exige cerca de 30 inserções seguidas no mesmo ponto.
 

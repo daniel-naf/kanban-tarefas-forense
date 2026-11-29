@@ -37,7 +37,7 @@ Base: `/api`. Corpo em JSON (`application/json; charset=UTF-8`), exceto a export
 | 405    | `METODO_NAO_PERMITIDO` | Caminho existe, método não                                   |
 | 409    | `EMAIL_EM_USO`         | Registro com e-mail já cadastrado                            |
 | 409    | `CONFLITO_VERSAO`      | `versao` enviada difere da atual                             |
-| 409    | `VIZINHOS_INVALIDOS`   | Vizinhos do mover fora da coluna destino ou fora de ordem    |
+| 409    | `VIZINHOS_INVALIDOS`   | Vizinhos do mover inexistentes, fora da coluna destino, fora de ordem ou não adjacentes |
 | 409    | `COLUNA_NAO_VAZIA`     | Exclusão de coluna com tarefas                               |
 | 415    | `TIPO_NAO_SUPORTADO`   | Corpo sem `Content-Type: application/json`                   |
 | 500    | `ERRO_INTERNO`         | Falha inesperada (detalhe só no log)                         |
@@ -213,7 +213,7 @@ Campos opcionais, mas ao menos um entre `titulo` e `descricao`; `versao` é obri
 { "titulo": "Ler a especificação Servlet 6.1", "versao": 0 }
 ```
 
-Devolve a tarefa com `versao` incrementada. Erros: `409 CONFLITO_VERSAO`. Evento: `TAREFA_EDITADA`.
+Devolve a tarefa com `versao` incrementada. Se nada mudou de fato, devolve a tarefa como está, sem incrementar a versão nem gerar evento. Campo com tipo errado (ex.: `"titulo": 42`) → `400 JSON_INVALIDO`. Erros: `409 CONFLITO_VERSAO`. Evento: `TAREFA_EDITADA`.
 
 ### `POST /api/tarefas/{id}/mover` → `200`
 
@@ -221,11 +221,11 @@ Devolve a tarefa com `versao` incrementada. Erros: `409 CONFLITO_VERSAO`. Evento
 { "colunaId": 22, "anteriorId": 130, "proximoId": null, "versao": 1 }
 ```
 
-`anteriorId` e `proximoId` são as tarefas que ficarão imediatamente acima e abaixo na coluna destino (`null` = ponta). Regras em [ADR 001](adr/001-posicao-com-espacamento.md). Devolve a tarefa atualizada. Erros: `404`, `409 CONFLITO_VERSAO`, `409 VIZINHOS_INVALIDOS`. Evento: `TAREFA_MOVIDA`.
+`anteriorId` e `proximoId` são as tarefas que ficarão imediatamente acima e abaixo na coluna destino (`null` = ponta; os dois `null` = coluna vazia). Eles precisam ser adjacentes na coluna destino, ignorando a própria tarefa; caso contrário, o cliente está desatualizado e recebe `409 VIZINHOS_INVALIDOS`. Regras em [ADR 001](adr/001-posicao-com-espacamento.md). Devolve a tarefa atualizada. Erros: `404`, `409 CONFLITO_VERSAO`, `409 VIZINHOS_INVALIDOS`. Evento: `TAREFA_MOVIDA`.
 
 ### `DELETE /api/tarefas/{id}?versao=3` → `204`
 
-`versao` é obrigatória para não apagar uma tarefa editada em outra aba. Erro: `409 CONFLITO_VERSAO`. Evento: `TAREFA_EXCLUIDA`.
+`versao` é obrigatória para não apagar uma tarefa editada em outra aba; ausente ou não numérica → `400 VALIDACAO`. Erro: `409 CONFLITO_VERSAO`. Evento: `TAREFA_EXCLUIDA`.
 
 ---
 
