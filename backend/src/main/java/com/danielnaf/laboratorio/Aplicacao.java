@@ -14,7 +14,10 @@ import com.danielnaf.laboratorio.quadro.QuadroDao;
 import com.danielnaf.laboratorio.quadro.QuadroRecurso;
 import com.danielnaf.laboratorio.quadro.QuadroService;
 import com.danielnaf.laboratorio.seguranca.FiltroUsuarioDev;
+import com.danielnaf.laboratorio.tarefa.PosicaoService;
 import com.danielnaf.laboratorio.tarefa.TarefaDao;
+import com.danielnaf.laboratorio.tarefa.TarefaRecurso;
+import com.danielnaf.laboratorio.tarefa.TarefaService;
 import com.danielnaf.laboratorio.usuario.UsuarioDao;
 import com.zaxxer.hikari.HikariDataSource;
 import java.util.Map;
@@ -56,7 +59,10 @@ public final class Aplicacao {
     public static Roteador rotas(DataSource dataSource, Json json) {
         Transacao transacao = new Transacao(dataSource);
         EventoDao eventos = new EventoDao(json);
-        QuadroService quadros = new QuadroService(transacao, new QuadroDao(), new ColunaDao(), new TarefaDao(), eventos);
+        ColunaDao colunas = new ColunaDao();
+        TarefaDao tarefas = new TarefaDao();
+        QuadroService quadros = new QuadroService(transacao, new QuadroDao(), colunas, tarefas, eventos);
+        TarefaService tarefaService = new TarefaService(transacao, tarefas, colunas, eventos, new PosicaoService());
 
         Roteador roteador = new Roteador()
                 .get("/saude", req -> {
@@ -68,6 +74,7 @@ public final class Aplicacao {
                     return Resposta.ok(Map.of("status", "ok"));
                 });
         new QuadroRecurso(quadros).registrar(roteador);
+        new TarefaRecurso(tarefaService).registrar(roteador);
         return roteador;
     }
 }

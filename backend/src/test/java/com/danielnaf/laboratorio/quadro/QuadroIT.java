@@ -2,70 +2,14 @@ package com.danielnaf.laboratorio.quadro;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.danielnaf.laboratorio.Aplicacao;
+import com.danielnaf.laboratorio.ApiTeste;
 import com.danielnaf.laboratorio.BancoTeste;
-import com.danielnaf.laboratorio.infra.Json;
-import com.danielnaf.laboratorio.infra.http.Requisicao;
-import com.danielnaf.laboratorio.infra.http.Servidor;
-import jakarta.servlet.Filter;
-import jakarta.servlet.http.HttpServletRequest;
-import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
-import javax.sql.DataSource;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /** CRUD de quadros e colunas de ponta a ponta: HTTP → Tomcat → service → PostgreSQL. */
-class QuadroIT {
-
-    private static final Json JSON = new Json();
-    private static final HttpClient HTTP = HttpClient.newHttpClient();
-    private static final long ANA = 1;
-    private static final long BETO = 2;
-
-    private static DataSource dataSource;
-    private static Servidor servidor;
-
-    /** Usuário vem do header {@code X-Usuario}; sem o header, nenhum usuário (→ 401). */
-    private static final Filter FILTRO_TESTE = (req, resp, cadeia) -> {
-        String id = ((HttpServletRequest) req).getHeader("X-Usuario");
-        if (id != null) {
-            req.setAttribute(Requisicao.ATRIBUTO_USUARIO, Long.valueOf(id));
-        }
-        cadeia.doFilter(req, resp);
-    };
-
-    @BeforeAll
-    static void iniciar() {
-        dataSource = BancoTeste.dataSource();
-        servidor = Servidor.iniciar(0, Aplicacao.rotas(dataSource, JSON), JSON, FILTRO_TESTE);
-    }
-
-    @AfterAll
-    static void parar() {
-        if (servidor != null) {
-            servidor.close();
-        }
-    }
-
-    @BeforeEach
-    void preparar() {
-        BancoTeste.limpar();
-        BancoTeste.executar("""
-                INSERT INTO usuario (email, senha_hash, nome) VALUES
-                ('ana@exemplo.com', '!', 'Ana'), ('beto@exemplo.com', '!', 'Beto')""");
-    }
+class QuadroIT extends ApiTeste {
 
     // ---- quadros ----
 
@@ -254,7 +198,7 @@ class QuadroIT {
 
     @Test
     void semUsuarioDa401() throws Exception {
-        var resp = HTTP.send(HttpRequest.newBuilder(uri("/quadros")).GET().build(), HttpResponse.BodyHandlers.ofString());
+        var resp = enviarSemUsuario("GET", "/quadros");
 
         assertThat(resp.statusCode()).isEqualTo(401);
         assertThat(corpo(resp)).containsEntry("codigo", "NAO_AUTENTICADO");
@@ -270,66 +214,8 @@ class QuadroIT {
 
     // ---- utilitários ----
 
-    private static long criarQuadro(long usuario, String titulo) throws Exception {
-        var resp = enviar(usuario, "POST", "/quadros", "{\"titulo\":\"" + titulo + "\"}");
-        assertThat(resp.statusCode()).isEqualTo(201);
-        return ((Number) corpo(resp).get("id")).longValue();
-    }
-
-    private static long idDaColuna(long quadro, int indice) throws SQLException {
-        return numero("SELECT id FROM coluna WHERE quadro_id = %d ORDER BY posicao OFFSET %d LIMIT 1"
-                .formatted(quadro, indice));
-    }
-
     private static List<String> nomesDasColunas(Map<String, Object> quadro) {
         return mapas(quadro.get("colunas")).stream().map(c -> (String) c.get("nome")).toList();
     }
 
-    private static long eventos(String tipo) throws SQLException {
-        return numero("SELECT count(*) FROM evento WHERE tipo = '" + tipo + "'");
-    }
-
-    private static URI uri(String caminho) {
-        return URI.create("http://localhost:" + servidor.porta() + "/api" + caminho);
-    }
-
-    private static HttpResponse<String> enviar(long usuario, String metodo, String caminho, String corpo)
-            throws IOException, InterruptedException {
-        HttpRequest.Builder req = HttpRequest.newBuilder(uri(caminho)).header("X-Usuario", String.valueOf(usuario));
-        if (corpo == null) {
-            req.method(metodo, HttpRequest.BodyPublishers.noBody());
-        } else {
-            req.header("Content-Type", "application/json").method(metodo, HttpRequest.BodyPublishers.ofString(corpo));
-        }
-        return HTTP.send(req.build(), HttpResponse.BodyHandlers.ofString());
-    }
-
-    @SuppressWarnings("unchecked")
-    private static Map<String, Object> corpo(HttpResponse<String> resp) throws IOException {
-        return JSON.ler(resp.body(), Map.class);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static List<Map<String, Object>> lista(HttpResponse<String> resp) throws IOException {
-        return JSON.ler(resp.body(), List.class);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static List<Map<String, Object>> mapas(Object valor) {
-        return (List<Map<String, Object>>) valor;
-    }
-
-    private static long numero(String sql) throws SQLException {
-        try (Connection c = dataSource.getConnection(); Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
-            rs.next();
-            return rs.getLong(1);
-        }
-    }
-
-    private static String texto(String sql) throws SQLException {
-        try (Connection c = dataSource.getConnection(); Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
-            rs.next();
-            return rs.getString(1);
-        }
-    }
 }
