@@ -25,13 +25,25 @@ docs/       Escopo, arquitetura, contrato da API e ADRs
 
 ## Rodando localmente
 
-Pré-requisitos: JDK 25, Maven 3.9+, Docker e Node.js 22+.
+Pré-requisitos: JDK 25, Docker e, para o front, Node.js 22+. O Maven vem pelo wrapper (`mvnw`).
 
 ```bash
 cp .env.example .env              # e preencha JWT_SEGREDO
 docker compose up -d              # sobe o PostgreSQL
-cd backend && mvn package         # gera target/kanban-forense.jar
+cd backend
+./mvnw verify                     # testes unitários e de integração (sem Docker, os de integração são pulados)
 java -jar target/kanban-forense.jar
+curl http://localhost:8080/api/saude
+```
+
+No Windows, use `mvnw.cmd`. Se aparecer `Unable to establish loopback connection`, o Java não está conseguindo criar sockets internos na pasta Temp. Aponte-o para uma pasta curta e sem espaços:
+
+```powershell
+New-Item -ItemType Directory -Force C:\temp\uds
+```
+
+```powershell
+$env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=C:\temp\uds"
 ```
 
 > Projeto em desenvolvimento.

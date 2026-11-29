@@ -95,6 +95,7 @@ Contrato completo, com corpos e erros, em [api.md](api.md).
 | POST   | `/api/auth/registro`               | Cria usuário e devolve token                |
 | POST   | `/api/auth/login`                  | Devolve token                               |
 | GET    | `/api/usuarios/me`                 | Usuário autenticado                         |
+| GET    | `/api/saude`                       | Health check (público)                      |
 | GET    | `/api/quadros`                     | Lista quadros do usuário                    |
 | POST   | `/api/quadros`                     | Cria quadro com 3 colunas padrão            |
 | GET    | `/api/quadros/{id}`                | Quadro com colunas e tarefas                |
@@ -128,7 +129,8 @@ kanban-tarefas-forense/
 │       ├── main/
 │       │   ├── java/com/danielnaf/laboratorio/
 │       │   │   ├── Aplicacao.java  main: Flyway, pool, Tomcat e montagem das dependências
-│       │   │   ├── infra/          Config (variáveis de ambiente), Banco/Transacao, Json, ApiServlet, Roteador
+│       │   │   ├── infra/          Config (variáveis de ambiente), Banco, Transacao, Json
+│       │   │   │   └── http/       ApiServlet, Roteador, Requisicao, Resposta, Servidor (Tomcat)
 │       │   │   ├── erro/           ApiException e conversão para problem+json
 │       │   │   ├── seguranca/      FiltroJwt, JwtService, SenhaService
 │       │   │   ├── auth/           AuthRecurso (registro, login) e DTOs

@@ -41,6 +41,7 @@ Base: `/api`. Corpo em JSON (`application/json; charset=UTF-8`), exceto a export
 | 409    | `COLUNA_NAO_VAZIA`     | Exclusão de coluna com tarefas                               |
 | 415    | `TIPO_NAO_SUPORTADO`   | Corpo sem `Content-Type: application/json`                   |
 | 500    | `ERRO_INTERNO`         | Falha inesperada (detalhe só no log)                         |
+| 503    | `BANCO_INDISPONIVEL`   | `GET /api/saude` sem conexão com o banco                     |
 
 ## Limites de campos
 
@@ -53,6 +54,20 @@ Base: `/api`. Corpo em JSON (`application/json; charset=UTF-8`), exceto a export
 | `coluna.nome`        | 1–50                                    |
 | `tarefa.titulo`      | 1–200                                   |
 | `tarefa.descricao`   | opcional, até 5 000                     |
+
+---
+
+## Saúde
+
+### `GET /api/saude` → `200`
+
+Pública (não exige token). Confere a conexão com o banco; usada pelo deploy como health check.
+
+```json
+{ "status": "ok" }
+```
+
+Erro: `503 BANCO_INDISPONIVEL`.
 
 ---
 
