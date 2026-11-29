@@ -54,6 +54,8 @@ Base: `/api`. Corpo em JSON (`application/json; charset=UTF-8`), exceto a export
 | `coluna.nome`        | 1–50                                    |
 | `tarefa.titulo`      | 1–200                                   |
 | `tarefa.descricao`   | opcional, até 5 000                     |
+| `tarefa.prazo`       | obrigatório, data `AAAA-MM-DD`          |
+| `tarefa.prioridade`  | obrigatória: `BAIXA`, `MEDIA`, `ALTA` ou `URGENTE` |
 
 ---
 
@@ -145,6 +147,8 @@ Colunas e tarefas já ordenadas por posição. A `posicao` não é exposta: o fr
           "colunaId": 21,
           "titulo": "Ler sobre Servlet 6.1",
           "descricao": null,
+          "prazo": "2026-12-04",
+          "prioridade": "ALTA",
           "versao": 0,
           "criadoEm": "2026-11-29T17:05:00Z",
           "atualizadoEm": "2026-11-29T17:05:00Z"
@@ -200,14 +204,14 @@ Erro: `409 COLUNA_NAO_VAZIA`. Evento: `COLUNA_EXCLUIDA`.
 ### `POST /api/quadros/{id}/tarefas` → `201` + `Location: /api/tarefas/101`
 
 ```json
-{ "colunaId": 21, "titulo": "Ler sobre Servlet 6.1", "descricao": null }
+{ "colunaId": 21, "titulo": "Ler sobre Servlet 6.1", "descricao": null, "prazo": "2026-12-04", "prioridade": "ALTA" }
 ```
 
-Entra no fim da coluna (`maior posição + 1000`). `colunaId` precisa ser do mesmo quadro, senão `404`. Devolve a tarefa. Evento: `TAREFA_CRIADA`.
+`prazo` (só a data, `AAAA-MM-DD`) e `prioridade` (`BAIXA`, `MEDIA`, `ALTA` ou `URGENTE`) são **obrigatórios**. A API aceita prazo no passado; o front só oferece datas a partir de hoje na criação. Entra no fim da coluna (`maior posição + 1000`). `colunaId` precisa ser do mesmo quadro, senão `404`. Devolve a tarefa. Evento: `TAREFA_CRIADA`.
 
 ### `PATCH /api/tarefas/{id}` → `200`
 
-Campos opcionais, mas ao menos um entre `titulo` e `descricao`; `versao` é obrigatória. `"descricao": null` limpa a descrição.
+Campos opcionais, mas ao menos um entre `titulo`, `descricao`, `prazo` e `prioridade`; `versao` é obrigatória. `"descricao": null` limpa a descrição; `prazo` e `prioridade` não aceitam `null` (`400 VALIDACAO`).
 
 ```json
 { "titulo": "Ler a especificação Servlet 6.1", "versao": 0 }
@@ -261,8 +265,8 @@ Mais recentes primeiro. `limite` entre 1 e 100 (padrão 20). `cursor` vem da res
 | `COLUNA_CRIADA`     | —          | `{ "colunaId", "nome" }`                                                |
 | `COLUNA_RENOMEADA`  | —          | `{ "colunaId", "de", "para" }`                                          |
 | `COLUNA_EXCLUIDA`   | —          | `{ "colunaId", "nome" }`                                                |
-| `TAREFA_CRIADA`     | sim        | `{ "titulo", "colunaId", "coluna" }`                                    |
-| `TAREFA_EDITADA`    | sim        | `{ "titulo", "campos": ["titulo", "descricao"], "tituloAnterior"? }`    |
+| `TAREFA_CRIADA`     | sim        | `{ "titulo", "colunaId", "coluna", "prazo", "prioridade" }`             |
+| `TAREFA_EDITADA`    | sim        | `{ "titulo", "campos": [...], "tituloAnterior"?, "prazo"?, "prazoAnterior"?, "prioridade"?, "prioridadeAnterior"? }` (só os campos que mudaram) |
 | `TAREFA_MOVIDA`     | sim        | `{ "titulo", "deColunaId", "deColuna", "paraColunaId", "paraColuna" }`  |
 | `TAREFA_EXCLUIDA`   | vira `null`| `{ "titulo", "colunaId", "coluna" }`                                    |
 
@@ -279,8 +283,8 @@ Nomes e títulos são copiados no evento para que o histórico continue legível
 - `separador`: `ponto-e-virgula` (padrão) ou `virgula`. `fuso`: qualquer ID IANA (padrão `America/Sao_Paulo`).
 
 ```
-id;titulo;descricao;coluna;ordem;criado_em;atualizado_em
-101;Ler sobre Servlet 6.1;;A fazer;1;29/11/2026 14:05;29/11/2026 14:05
+id;titulo;descricao;coluna;ordem;prazo;prioridade;criado_em;atualizado_em
+101;Ler sobre Servlet 6.1;;A fazer;1;04/12/2026;Alta;29/11/2026 14:05;29/11/2026 14:05
 ```
 
 Ordenação: colunas por posição, tarefas por posição; `ordem` é a posição 1-based dentro da coluna. Detalhes de escape em [ADR 003](adr/003-exportacao-csv-em-streaming.md).
