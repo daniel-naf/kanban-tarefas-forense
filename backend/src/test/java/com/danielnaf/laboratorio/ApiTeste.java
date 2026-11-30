@@ -3,10 +3,10 @@ package com.danielnaf.laboratorio;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.danielnaf.laboratorio.infra.Json;
-import com.danielnaf.laboratorio.infra.http.Requisicao;
 import com.danielnaf.laboratorio.infra.http.Servidor;
-import jakarta.servlet.Filter;
-import jakarta.servlet.http.HttpServletRequest;
+import com.danielnaf.laboratorio.seguranca.FiltroJwt;
+import com.danielnaf.laboratorio.seguranca.JwtService;
+import com.danielnaf.laboratorio.seguranca.SenhaService;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -35,14 +35,10 @@ public abstract class ApiTeste {
 
     private static final HttpClient HTTP = HttpClient.newHttpClient();
 
-    /** Usuário vem do header {@code X-Usuario}; sem o header, nenhum usuário (→ 401). */
-    private static final Filter FILTRO_TESTE = (req, resp, cadeia) -> {
-        String id = ((HttpServletRequest) req).getHeader("X-Usuario");
-        if (id != null) {
-            req.setAttribute(Requisicao.ATRIBUTO_USUARIO, Long.valueOf(id));
-        }
-        cadeia.doFilter(req, resp);
-    };
+    /** Segredo só de teste (32 bytes em Base64). */
+    protected static final String SEGREDO_TESTE = "dGVzdGUtdGVzdGUtdGVzdGUtdGVzdGUtdGVzdGUtMzI=";
+    /** Tokens reais, validados pelo mesmo FiltroJwt da aplicação. */
+    protected static final JwtService JWT = new JwtService(SEGREDO_TESTE, java.time.Duration.ofHours(1));
 
     protected static DataSource dataSource;
     protected static Servidor servidor;
@@ -50,7 +46,9 @@ public abstract class ApiTeste {
     @BeforeAll
     static void iniciarServidor() {
         dataSource = BancoTeste.dataSource();
-        servidor = Servidor.iniciar(0, Aplicacao.rotas(dataSource, JSON), JSON, FILTRO_TESTE);
+        // Custo 4 no BCrypt: o mínimo permitido, para os testes não gastarem ~250 ms por hash.
+        servidor = Servidor.iniciar(0, Aplicacao.rotas(dataSource, JSON, JWT, new SenhaService(4)), JSON,
+                new FiltroJwt(JWT));
     }
 
     @AfterAll
@@ -75,10 +73,19 @@ public abstract class ApiTeste {
         return URI.create("http://localhost:" + servidor.porta() + "/api" + caminho);
     }
 
-    /** Chama a API como {@code usuario}. {@code corpo} nulo = sem corpo. */
+    /** Chama a API como {@code usuario}, com um token emitido para ele. {@code corpo} nulo = sem corpo. */
     protected static HttpResponse<String> enviar(long usuario, String metodo, String caminho, String corpo)
             throws IOException, InterruptedException {
-        HttpRequest.Builder req = HttpRequest.newBuilder(uri(caminho)).header("X-Usuario", String.valueOf(usuario));
+        return enviarComToken(JWT.emitir(usuario).valor(), metodo, caminho, corpo);
+    }
+
+    /** {@code token} nulo = sem header Authorization. */
+    protected static HttpResponse<String> enviarComToken(String token, String metodo, String caminho, String corpo)
+            throws IOException, InterruptedException {
+        HttpRequest.Builder req = HttpRequest.newBuilder(uri(caminho));
+        if (token != null) {
+            req.header("Authorization", "Bearer " + token);
+        }
         if (corpo == null) {
             req.method(metodo, HttpRequest.BodyPublishers.noBody());
         } else {
@@ -89,8 +96,7 @@ public abstract class ApiTeste {
 
     protected static HttpResponse<String> enviarSemUsuario(String metodo, String caminho)
             throws IOException, InterruptedException {
-        return HTTP.send(HttpRequest.newBuilder(uri(caminho)).method(metodo, HttpRequest.BodyPublishers.noBody()).build(),
-                HttpResponse.BodyHandlers.ofString());
+        return enviarComToken(null, metodo, caminho, null);
     }
 
     @SuppressWarnings("unchecked")
