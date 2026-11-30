@@ -23,7 +23,7 @@ flowchart LR
 
 - **Servidor**: Tomcat 11 embutido (Jakarta Servlet 6.1), iniciado por `Aplicacao.main()`. Sem Spring ([ADR 004](adr/004-servlet-sem-framework.md)).
 - **Entrada HTTP**: um único `ApiServlet` mapeado em `/api/*` recebe tudo e delega a um `Roteador` (método + padrão de caminho → handler). Erros viram `application/problem+json` num único ponto.
-- **Segurança**: `FiltroJwt` em `/api/*` (exceto `/api/auth/*`) valida o token e coloca o `usuarioId` como atributo da requisição.
+- **Segurança**: `FiltroJwt` em `/api/*` valida o token e, se válido, coloca o `usuarioId` como atributo da requisição. Rotas protegidas pedem `req.usuarioId()`, que responde `401` sem usuário; `/auth/*` e `/saude` são públicas.
 - **Camadas**: recurso (HTTP, DTOs) → service (regras e transação) → DAO (SQL). Injeção de dependências manual, montada em `Aplicacao`.
 - **Banco**: PostgreSQL 16, JDBC puro com HikariCP ([ADR 005](adr/005-jdbc-sem-orm.md)); esquema versionado com Flyway, aplicado ao subir a aplicação.
 - **JSON**: Jackson 2 (o mesmo usado internamente pelo jjwt).
@@ -176,9 +176,7 @@ Lida de variáveis de ambiente (modelo em [`.env.example`](../.env.example)):
 
 - **Unitários** (`*Test`, `mvn test`): `PosicaoService`, `CsvWriter`, `JwtService`, `Roteador`.
 - **Integração** (`*IT`, `mvn verify`): PostgreSQL 16, Flyway aplicado, Tomcat embutido em porta aleatória e chamadas com `java.net.http.HttpClient`. Inclui o teste de isolamento entre dois usuários e o de conflito de versão. O banco vem do `BancoTeste`: se `TESTE_DB_URL` (e `TESTE_DB_USUARIO`/`TESTE_DB_SENHA`) estiver definida, usa esse PostgreSQL, **apagando o schema `public`**; senão, sobe um contêiner com Testcontainers; sem Docker, os testes são pulados.
-- **Usuário nos testes**: os `*IT` trocam o filtro de autenticação por um que lê o header `X-Usuario`, para simular dois usuários.
-
-Até a autenticação (semana 3), o `FiltroUsuarioDev` atribui toda requisição ao usuário `dev@kanban.local`, criado na inicialização.
+- **Usuário nos testes**: os `*IT` usam o `FiltroJwt` real e tokens emitidos com um segredo de teste (`ApiTeste`); o BCrypt roda com custo 4 para ser rápido.
 
 ## Cronograma
 

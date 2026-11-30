@@ -75,13 +75,15 @@ Erro: `503 BANCO_INDISPONIVEL`.
 
 ## Autenticação
 
-### `POST /api/auth/registro` → `201`
+### `POST /api/auth/registro` → `201` + `Location: /api/usuarios/me`
+
+Pública.
 
 ```json
 { "email": "ana@exemplo.com", "nome": "Ana", "senha": "segredo123" }
 ```
 
-Resposta igual à do login. Erros: `400 VALIDACAO`, `409 EMAIL_EM_USO`.
+Já devolve a sessão (resposta igual à do login), para o usuário entrar direto. E-mail é gravado em minúsculas; a senha precisa ter de 8 caracteres a 72 bytes (limite do BCrypt). Erros: `400 VALIDACAO`, `409 EMAIL_EM_USO` (também com outras maiúsculas).
 
 ### `POST /api/auth/login` → `200`
 
@@ -94,11 +96,11 @@ Resposta igual à do login. Erros: `400 VALIDACAO`, `409 EMAIL_EM_USO`.
   "token": "eyJhbGciOiJIUzI1NiJ9...",
   "tipo": "Bearer",
   "expiraEm": "2026-11-30T01:03:00Z",
-  "usuario": { "id": 1, "email": "ana@exemplo.com", "nome": "Ana" }
+  "usuario": { "id": 1, "email": "ana@exemplo.com", "nome": "Ana", "criadoEm": "2026-11-29T17:00:00Z" }
 }
 ```
 
-Erros: `400 VALIDACAO`, `401 CREDENCIAIS_INVALIDAS`.
+Pública. Erros: `400 VALIDACAO`, `401 CREDENCIAIS_INVALIDAS` (mesmo corpo para e-mail inexistente e senha errada).
 
 Token: HS256, claims `sub` (id do usuário), `iss` = `kanban-forense`, `iat`, `exp`.
 
@@ -107,6 +109,8 @@ Token: HS256, claims `sub` (id do usuário), `iss` = `kanban-forense`, `iat`, `e
 ```json
 { "id": 1, "email": "ana@exemplo.com", "nome": "Ana", "criadoEm": "2026-11-29T17:00:00Z" }
 ```
+
+Exige token. Token válido de um usuário que não existe mais → `401 NAO_AUTENTICADO`.
 
 ---
 

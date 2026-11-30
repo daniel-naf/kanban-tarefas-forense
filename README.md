@@ -28,7 +28,7 @@ docs/       Escopo, arquitetura, contrato da API e ADRs
 Pré-requisitos: JDK 25, Docker e, para o front, Node.js 22+. O Maven vem pelo wrapper (`mvnw`).
 
 ```bash
-cp .env.example .env              # e preencha JWT_SEGREDO
+cp .env.example .env              # e preencha JWT_SEGREDO (obrigatório): openssl rand -base64 32
 docker compose up -d              # sobe o PostgreSQL
 cd backend
 ./mvnw verify                     # unitários + integração (sem Docker nem TESTE_DB_URL, os de integração são pulados)
