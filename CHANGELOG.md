@@ -4,6 +4,16 @@ Mudanças relevantes de cada versão. Formato baseado em [Keep a Changelog](http
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Contas de usuário**: cadastro, login e `GET /api/usuarios/me`; senha com BCrypt (custo 12, até 72 bytes) e sessão por token JWT de 8 h (ADR 006).
+- **Front-end**: telas de entrar e criar conta, rotas protegidas, saída automática quando o token expira e sincronização da sessão entre abas.
+
+### Alterado
+
+- Cada quadro pertence a uma conta real; o usuário fixo de desenvolvimento foi removido.
+- A API exige `JWT_SEGREDO` (Base64, ao menos 32 bytes) para subir.
+
 ## [0.1.0] - 2026-11-30
 
 Primeira versão: quadros, colunas e tarefas pela API e pela tela, ainda sem autenticação (todas as requisições usam um usuário de desenvolvimento).
