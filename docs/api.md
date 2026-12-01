@@ -237,6 +237,51 @@ Devolve a tarefa com `versao` incrementada. Se nada mudou de fato, devolve a tar
 
 ---
 
+## Provas
+
+Provas ficam fora do kanban: não têm coluna, posição nem `versao` (a última gravação vale). Recurso de outro usuário → `404`.
+
+### `GET /api/quadros/{id}/provas` → `200`
+
+Lista ordenada por `data` (e `id` no empate). O front separa "próximas" (data ≥ hoje) de "realizadas".
+
+```json
+[
+  {
+    "id": 3,
+    "quadroId": 7,
+    "titulo": "Anatomia",
+    "data": "2027-04-10",
+    "conteudo": "Sistema nervoso",
+    "nota": null,
+    "criadoEm": "2026-11-30T22:40:00Z",
+    "atualizadoEm": "2026-11-30T22:40:00Z"
+  }
+]
+```
+
+### `POST /api/quadros/{id}/provas` → `201` + `Location: /api/provas/3`
+
+```json
+{ "titulo": "Anatomia", "data": "2027-04-10", "conteudo": "Sistema nervoso" }
+```
+
+`titulo` (1–200) e `data` (`AAAA-MM-DD`) obrigatórios; `conteudo` (até 5 000) e `nota` opcionais.
+
+### `PATCH /api/provas/{id}` → `200`
+
+Só os campos presentes mudam. `"conteudo": null` limpa o conteúdo e `"nota": null` apaga a nota; `titulo` e `data` não aceitam `null`. Corpo vazio → `400`.
+
+```json
+{ "nota": 8.5 }
+```
+
+`nota`: número de 0 a 10 com até duas casas decimais (texto → `400 JSON_INVALIDO`; fora da faixa → `400 VALIDACAO`). `8.5` e `8.50` são a mesma nota: não geram evento.
+
+### `DELETE /api/provas/{id}` → `204`
+
+---
+
 ## Histórico
 
 ### `GET /api/quadros/{id}/historico?limite=20&cursor=<opaco>` → `200`
@@ -275,6 +320,9 @@ Mais recentes primeiro. `limite` entre 1 e 100 (padrão 20). `cursor` vem da res
 | `TAREFA_EDITADA`    | sim        | `{ "titulo", "campos": [...], "tituloAnterior"?, "prazo"?, "prazoAnterior"?, "prioridade"?, "prioridadeAnterior"? }` (só os campos que mudaram) |
 | `TAREFA_MOVIDA`     | sim        | `{ "titulo", "deColunaId", "deColuna", "paraColunaId", "paraColuna" }`  |
 | `TAREFA_EXCLUIDA`   | vira `null`| `{ "titulo", "colunaId", "coluna" }`                                    |
+| `PROVA_CRIADA`      | —          | `{ "provaId", "titulo", "data" }`                                       |
+| `PROVA_EDITADA`     | —          | `{ "provaId", "titulo", "campos": [...], "tituloAnterior"?, "data"?, "dataAnterior"?, "nota"?, "notaAnterior"? }` (só os campos que mudaram; nota pode ser `null`) |
+| `PROVA_EXCLUIDA`    | —          | `{ "provaId", "titulo", "data" }`                                       |
 
 Nomes e títulos são copiados no evento para que o histórico continue legível após renomear ou excluir. Mover dentro da mesma coluna também gera `TAREFA_MOVIDA` (com `deColunaId == paraColunaId`).
 

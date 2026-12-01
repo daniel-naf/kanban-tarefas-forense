@@ -46,7 +46,7 @@ Back-end em **Jakarta Servlet puro** (Tomcat embutido, sem Spring), PostgreSQL e
 | 3  | Endpoints que faltavam       | Adicionados `DELETE /api/tarefas/{id}`, `PATCH /api/colunas/{id}`, `DELETE /api/colunas/{id}`, `GET /api/usuarios/me`. Reordenar colunas fica para os extras. |
 | 4  | Colunas padrão               | Todo quadro nasce com *A fazer*, *Em andamento* e *Concluído*. Colunas podem ser criadas, renomeadas e excluídas depois.                                      |
 | 5  | Bloqueio × versão            | Convivem: o cliente envia `versao` em toda escrita de tarefa. Toda escrita trava a tarefa (`FOR UPDATE`) e confere a versão; mover trava antes a coluna destino ([ADR 002](adr/002-controle-otimista-por-versao.md)). |
-| 6  | Tipos de evento              | 9 tipos fixos, com `dados` definidos em [api.md](api.md#tipos-de-evento). O título da tarefa é copiado no evento para o histórico sobreviver à exclusão.     |
+| 6  | Tipos de evento              | 12 tipos fixos (9 de quadro, coluna e tarefa; 3 de prova), com `dados` definidos em [api.md](api.md#tipos-de-evento). O título da tarefa é copiado no evento para o histórico sobreviver à exclusão.     |
 | 7  | Colunas do CSV               | `id; titulo; descricao; coluna; ordem; prazo; prioridade; criado_em; atualizado_em`. Separador `;` por padrão (Excel pt-BR), datas no fuso `America/Sao_Paulo`.                  |
 | 8  | Exclusões                    | Exclusão física. Quadro remove colunas, tarefas e eventos em cascata. Coluna só é excluída se vazia (`409`). Tarefa excluída mantém seus eventos (`tarefa_id` vira `NULL`). |
 | 9  | JWT                          | HS256, expiração de 8 h, sem refresh. Enviado em `Authorization: Bearer`. Front guarda em `localStorage` (compartilhado entre abas) ([ADR 006](adr/006-autenticacao-jwt-stateless.md)). |
@@ -56,6 +56,7 @@ Back-end em **Jakarta Servlet puro** (Tomcat embutido, sem Spring), PostgreSQL e
 | 13 | Deploy                       | Uma imagem Docker: Tomcat serve a API em `/api` e o build do front em `/`. Mesma origem, sem CORS. Provedor (Render, Railway ou Fly.io) escolhido na semana 6. |
 | 14 | IDs                          | `bigint` identity. A posse é sempre verificada; recurso de outro usuário responde `404`.                                                                     |
 | 15 | Prazo e prioridade           | Obrigatórios em toda tarefa. Prazo é só a data (`date`); prioridade é `BAIXA`, `MEDIA`, `ALTA` ou `URGENTE`. O cartão mostra a prioridade e o prazo (atrasada, hoje, amanhã, esta semana). A ordem dentro da coluna continua manual (arrastar). |
+| 16 | Provas                       | Ficam **fora do kanban**, numa seção abaixo das colunas de cada quadro: título, data, conteúdo opcional e nota opcional (0 a 10, até duas casas). Sem coluna, posição nem versão. Depois da data, aparecem em "Realizadas". Criar, editar e excluir geram eventos no histórico. |
 
 ## Pré-requisitos da máquina
 
