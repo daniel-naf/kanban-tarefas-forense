@@ -4,12 +4,17 @@ Mudanças relevantes de cada versão. Formato baseado em [Keep a Changelog](http
 
 ## [Não lançado]
 
+## [0.2.0] - 2026-11-30
+
+Contas de usuário com login, histórico de atividades e exportação em CSV. Cada pessoa vê só os próprios quadros.
+
 ### Adicionado
 
 - **Contas de usuário**: cadastro, login e `GET /api/usuarios/me`; senha com BCrypt (custo 12, até 72 bytes) e sessão por token JWT de 8 h (ADR 006).
 - **Front-end**: telas de entrar e criar conta, rotas protegidas, saída automática quando o token expira e sincronização da sessão entre abas.
 - **Histórico**: `GET /api/quadros/{id}/historico`, paginado por cursor, e painel lateral no quadro com as ações em português e "Carregar mais".
 - **Exportação CSV**: `GET /api/quadros/{id}/exportar.csv` em streaming (BOM UTF-8, escape RFC 4180, proteção contra fórmula, separador e fuso configuráveis) e botão "Exportar CSV" no quadro.
+- **Testes**: 79 unitários e 75 de integração, incluindo autenticação de ponta a ponta, paginação do histórico e o conteúdo exato do CSV.
 
 ### Alterado
 
@@ -36,5 +41,6 @@ Primeira versão: quadros, colunas e tarefas pela API e pela tela, ainda sem aut
 
 - Ordem dos métodos no header `Allow` das respostas `405` agora é sempre alfabética.
 
-[Não lançado]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v0.1.0...develop
+[Não lançado]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v0.2.0...develop
+[0.2.0]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/daniel-naf/kanban-tarefas-forense/releases/tag/v0.1.0
