@@ -194,15 +194,17 @@ Lida de variáveis de ambiente (modelo em [`.env.example`](../.env.example)):
 
 ## Cronograma
 
-| Semana | Entrega                                                                  |
-|--------|--------------------------------------------------------------------------|
-| 1      | `Aplicacao`, Roteador, tratamento de erro, migração V1, CRUD de quadros e colunas |
-| 2      | Tarefas, mover com regra de posição e transação                          |
-| 3      | Autenticação JWT e isolamento por usuário                                |
-| 4      | Histórico de atividades e exportação CSV                                 |
-| 5      | Front-end do quadro com arrastar e soltar                                |
-| 6      | Tema forense, testes de integração, Dockerfile e deploy                  |
-| 7–8    | Extras (tempo real, estatísticas)                                        |
+| Etapa | Entrega                                                                   | Versão |
+|-------|---------------------------------------------------------------------------|--------|
+| 1     | `Aplicacao`, Roteador, tratamento de erro, migração V1, CRUD de quadros e colunas | 0.1.0 |
+| 2     | Tarefas, mover com regra de posição e transação; prazo e prioridade       | 0.1.0  |
+| 3     | Front-end do quadro com arrastar e soltar                                 | 0.1.0  |
+| 4     | Autenticação JWT e isolamento por usuário                                 | 0.2.0  |
+| 5     | Histórico de atividades e exportação CSV                                  | 0.2.0  |
+| 6     | Tema forense e claro, provas, Dockerfile e deploy (Render + Neon)         | 1.0.0  |
+| —     | Próximos: etiquetas por matéria, tempo real, estatísticas                 | —      |
+
+O front-end acabou vindo antes da autenticação (etapa 3), para o quadro poder ser usado e avaliado cedo.
 
 ## Decisões
 
