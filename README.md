@@ -54,4 +54,26 @@ New-Item -ItemType Directory -Force C:\temp\uds
 $env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=C:\temp\uds"
 ```
 
+## Rodando com Docker (igual à produção)
+
+Uma imagem só, com a API e o front (o Tomcat serve o React em `/`):
+
+```bash
+docker build -t kanban-forense .
+docker run -p 8080:8080 -e JWT_SEGREDO=... -e DATABASE_URL=postgres://kanban:kanban@host.docker.internal:5432/kanban_forense kanban-forense
+```
+
+## Deploy
+
+App no [Render](https://render.com) e banco no [Neon](https://neon.com), ambos no plano grátis.
+
+1. **Neon**: criar um projeto e copiar a *connection string* (`postgresql://...?sslmode=require`).
+2. **Render**: *New → Web Service*, conectar este repositório (branch `main`), runtime **Docker**, plano **Free**, *Health Check Path* `/api/saude`. Em *Environment*:
+   - `DATABASE_URL`: a connection string do Neon
+   - `JWT_SEGREDO`: gerado com `openssl rand -base64 32` (nunca reaproveitar o do `.env` local)
+   - `CADASTRO_ABERTO`: `true` até criar a própria conta; depois `false`
+3. **GitHub**: em *Settings → Secrets and variables → Actions → Variables*, criar `URL_SITE` com o endereço do Render. O workflow [`manter-acordado.yml`](.github/workflows/manter-acordado.yml) acessa o site a cada 10 min para ele não dormir.
+
+As migrações rodam sozinhas quando a aplicação sobe. Cada push na `main` gera um deploy novo.
+
 > Projeto em desenvolvimento.
