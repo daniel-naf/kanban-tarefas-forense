@@ -15,6 +15,9 @@ import com.danielnaf.laboratorio.infra.Transacao;
 import com.danielnaf.laboratorio.infra.http.Resposta;
 import com.danielnaf.laboratorio.infra.http.Roteador;
 import com.danielnaf.laboratorio.infra.http.Servidor;
+import com.danielnaf.laboratorio.prova.ProvaDao;
+import com.danielnaf.laboratorio.prova.ProvaRecurso;
+import com.danielnaf.laboratorio.prova.ProvaService;
 import com.danielnaf.laboratorio.quadro.ColunaDao;
 import com.danielnaf.laboratorio.quadro.QuadroDao;
 import com.danielnaf.laboratorio.quadro.QuadroRecurso;
@@ -84,6 +87,7 @@ public final class Aplicacao {
         new AuthRecurso(auth).registrar(roteador);
         new QuadroRecurso(quadros).registrar(roteador);
         new TarefaRecurso(tarefaService).registrar(roteador);
+        new ProvaRecurso(new ProvaService(transacao, quadroDao, new ProvaDao(), eventos)).registrar(roteador);
         new HistoricoRecurso(new HistoricoService(transacao, quadroDao, eventos)).registrar(roteador);
         new ExportacaoRecurso(new ExportacaoService(transacao, quadroDao, Clock.systemUTC())).registrar(roteador);
         return roteador;
