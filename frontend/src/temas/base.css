@@ -109,6 +109,26 @@ a {
   background: rgb(0 0 0 / 0.06);
 }
 
+/* Ação comum, com menos destaque que o .botao principal. */
+.botao-secundario {
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 6px 12px;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.botao-secundario:hover {
+  border-color: var(--cor-texto-suave);
+}
+
+.botao-secundario:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .campo {
   width: 100%;
   border: 1px solid var(--cor-borda);
