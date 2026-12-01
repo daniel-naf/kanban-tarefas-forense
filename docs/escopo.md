@@ -4,7 +4,7 @@ Kanban **pessoal** de tarefas com visual inspirado em laboratório forense. O do
 
 Back-end em **Jakarta Servlet puro** (Tomcat embutido, sem Spring), PostgreSQL e front-end React.
 
-## Dentro do escopo (MVP — semanas 1 a 6)
+## Dentro do escopo (MVP, entregue na v1.0.0)
 
 | Módulo          | Entrega                                                                                                               |
 |-----------------|-----------------------------------------------------------------------------------------------------------------------|
@@ -17,8 +17,9 @@ Back-end em **Jakarta Servlet puro** (Tomcat embutido, sem Spring), PostgreSQL e
 | Histórico       | Evento gravado na mesma transação de cada escrita; listagem paginada por cursor.                                      |
 | Exportação      | CSV em streaming, pronto para Excel pt-BR ([ADR 003](adr/003-exportacao-csv-em-streaming.md)).                        |
 | Front-end       | Login/registro, lista de quadros, quadro com arrastar e soltar, painel de histórico, botão de exportar, tema forense.  |
+| Provas          | Seção por quadro, fora do kanban: data, conteúdo e nota (decisão 16). Entrou no MVP a pedido, durante o desenvolvimento. |
 | Testes          | Unitários (posição, CSV, JWT) e integração com PostgreSQL real via Testcontainers.                                    |
-| Entrega         | Uma imagem Docker servindo API e front; deploy na semana 6.                                                           |
+| Entrega         | Uma imagem Docker servindo API e front, publicada em https://kanban-forense.onrender.com (decisão 13).              |
 
 ## Fora do escopo
 
@@ -29,7 +30,7 @@ Back-end em **Jakarta Servlet puro** (Tomcat embutido, sem Spring), PostgreSQL e
 - Importar CSV ou exportar em outros formatos.
 - Notificações, app mobile, limite de tentativas de login.
 
-## Extras (semanas 7–8, só se sobrar tempo)
+## Próximos passos (depois da v1.0.0)
 
 - **Etiquetas por matéria** (prioridade para 2027): etiquetas com nome e cor, várias por tarefa, e filtro do quadro por etiqueta.
 - Tempo real entre abas (SSE).
@@ -60,12 +61,13 @@ Back-end em **Jakarta Servlet puro** (Tomcat embutido, sem Spring), PostgreSQL e
 
 ## Pré-requisitos da máquina
 
-| Ferramenta     | Situação em 29/11/2026 | Uso                                              |
-|----------------|------------------------|--------------------------------------------------|
-| JDK 25         | instalado              | compilar e rodar o back-end                      |
-| Maven 3.9+     | **ausente**            | build (alternativa: Maven Wrapper no repositório) |
-| Docker Desktop | **ausente**            | `docker compose` e Testcontainers                |
-| Node.js 22+    | **ausente**            | front-end (Vite)                                 |
+| Ferramenta     | Uso                                                        |
+|----------------|------------------------------------------------------------|
+| JDK 25         | compilar e rodar o back-end                                |
+| Docker Desktop | PostgreSQL local (`docker compose`) e testes de integração |
+| Node.js 22+    | front-end (Vite)                                           |
+
+O Maven não precisa ser instalado: vem pelo wrapper (`mvnw`) do repositório.
 
 ## Critérios de pronto do MVP
 

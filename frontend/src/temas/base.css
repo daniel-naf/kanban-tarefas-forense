@@ -284,3 +284,40 @@ select.campo {
   width: 16px;
   height: 16px;
 }
+
+/* ---- telas estreitas (celular) ---- */
+
+@media (max-width: 640px) {
+  .cabecalho {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .marca {
+    font-size: 1rem;
+  }
+
+  .acoes-cabecalho {
+    gap: 2px;
+  }
+
+  /* No celular fica só o ícone do tema e o "Sair": o nome do usuário não cabe. */
+  .rotulo-tema,
+  .nome-usuario {
+    display: none;
+  }
+
+  .conteudo {
+    padding: 16px 12px;
+  }
+
+  /* Janelas modais quase na largura toda. */
+  .dialogo {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+
+  .dialogo-caixa {
+    padding: 16px;
+  }
+}
