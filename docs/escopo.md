@@ -34,7 +34,7 @@ Back-end em **Jakarta Servlet puro** (Tomcat embutido, sem Spring), PostgreSQL e
 - **Etiquetas por matéria** (prioridade para 2027): etiquetas com nome e cor, várias por tarefa, e filtro do quadro por etiqueta.
 - Tempo real entre abas (SSE).
 - Estatísticas do quadro (tarefas por coluna, concluídas por semana).
-- Tema alternativo (a pasta `frontend/src/temas/` já está prevista).
+- ~~Tema alternativo~~: entregue junto com o tema forense (tema claro, com alternância no cabeçalho).
 - Reordenar colunas.
 
 ## Decisões consolidadas

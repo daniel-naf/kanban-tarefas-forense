@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { cadastrar, entrar } from '../../api/auth'
 import { ErroApi } from '../../api/cliente'
+import { Respingo } from '../../componentes/Ilustracoes'
 import { useSessao } from './contexto'
 import './auth.css'
 
@@ -47,6 +48,8 @@ export function PaginaAcesso({ modo }: Props) {
   return (
     <section className="pagina-acesso">
       <form className="cartao-acesso" onSubmit={enviar}>
+        <Respingo className="respingo-acesso" />
+        <p className="rotulo-acesso">Laboratório · acesso restrito</p>
         <h1>{cadastro ? 'Criar conta' : 'Entrar'}</h1>
 
         {cadastro && (

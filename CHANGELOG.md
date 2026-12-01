@@ -4,6 +4,11 @@ Mudanças relevantes de cada versão. Formato baseado em [Keep a Changelog](http
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Tema forense** (padrão): laboratório escuro com vermelho-sangue, grade milimetrada, colunas como bandejas, cartões com código de amostra e faixa na cor da prioridade, selos como etiquetas; gota no logotipo, respingo na tela de acesso e favicon novo.
+- **Tema claro** alternativo, com botão no cabeçalho; a escolha fica salva e vale para todas as abas.
+
 ## [0.2.0] - 2026-11-30
 
 Contas de usuário com login, histórico de atividades e exportação em CSV. Cada pessoa vê só os próprios quadros.

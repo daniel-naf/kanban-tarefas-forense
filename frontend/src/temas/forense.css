@@ -1,0 +1,48 @@
+/*
+ * Tema forense (padrão): laboratório de análise à noite. Fundo quase preto, texto cor de papel
+ * envelhecido e vermelho-sangue como destaque. Só valores de variáveis: a estrutura fica em base.css.
+ *
+ * Contraste (WCAG AA): texto sobre superfície ≥ 11:1, texto suave ≥ 5,5:1,
+ * --cor-link sobre o fundo ≈ 6:1, texto branco sobre --cor-destaque ≈ 9:1.
+ */
+:root,
+[data-tema='forense'] {
+  --cor-fundo: #0e1011;
+  --cor-superficie: #191c1e;
+  --cor-superficie-alta: #22262a;
+  --cor-coluna: #131618;
+  --cor-texto: #ebe6df;
+  --cor-texto-suave: #9c978f;
+  --cor-borda: #2c3135;
+
+  --cor-destaque: #c3142d;
+  --cor-destaque-forte: #de2139;
+  --cor-destaque-texto: #ffffff;
+  /* Vermelho para TEXTO sobre fundo escuro: o --cor-destaque puro ficaria apagado demais. */
+  --cor-link: #ff5c6f;
+
+  --cor-erro: #ff6b6b;
+  --cor-erro-fundo: rgb(195 20 45 / 0.14);
+  --cor-erro-borda: rgb(195 20 45 / 0.5);
+
+  --cor-hover: rgb(255 255 255 / 0.06);
+  --cor-contador: rgb(255 255 255 / 0.07);
+  --cor-veu: rgb(0 0 0 / 0.65);
+  /* Linhas da grade milimetrada no fundo do quadro. */
+  --cor-grade: rgb(255 255 255 / 0.028);
+
+  --sombra-cartao: 0 2px 6px rgb(0 0 0 / 0.45);
+  --sombra-elevada: 0 18px 40px rgb(0 0 0 / 0.6);
+
+  --prioridade-baixa: #8f979e;
+  --prioridade-media: #6fa8d6;
+  --prioridade-alta: #f0913a;
+  --prioridade-urgente: #c3142d;
+
+  --prazo-atrasada: #c3142d;
+  --prazo-hoje: #f0913a;
+  --prazo-proximo: #e3c15a;
+
+  /* Avisa o navegador: calendário, barras de rolagem e campos nativos também ficam escuros. */
+  color-scheme: dark;
+}
