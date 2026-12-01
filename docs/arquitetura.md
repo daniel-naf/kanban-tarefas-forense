@@ -149,7 +149,7 @@ kanban-tarefas-forense/
 │   └── src/
 │       ├── api/           cliente HTTP (único ponto que conhece as URLs)
 │       ├── features/      auth, quadro, historico (o botão de exportar fica no quadro)
-│       ├── temas/         tema forense (padrão) e alternativo
+│       ├── temas/         base.css (estrutura), forense.css (padrão), claro.css e tema.ts (troca e persistência)
 │       ├── componentes/   componentes genéricos
 │       └── tipos/         tipos TypeScript da API
 ├── docs/
@@ -158,6 +158,10 @@ kanban-tarefas-forense/
 ```
 
 O código é organizado **por feature**, não por camada: tudo que pertence a tarefas fica em `tarefa/`.
+
+## Temas
+
+Nenhum componente usa cor fixa: tudo vem de variáveis CSS (`--cor-fundo`, `--cor-destaque`, `--prioridade-alta`...). `forense.css` define os valores do tema escuro (padrão, em `:root`) e `claro.css` os do claro (`[data-tema='claro']`). Trocar de tema é só mudar o atributo `data-tema` do `<html>`; o React não redesenha nada. A escolha fica no `localStorage` (`kanban-forense.tema`), é aplicada em `main.tsx` antes do primeiro desenho e acompanha outras abas pelo evento `storage`. O tema forense é só estético: os desenhos (gota, respingo, favicon) são próprios do projeto.
 
 ## Configuração
 
@@ -188,7 +192,7 @@ Lida de variáveis de ambiente (modelo em [`.env.example`](../.env.example)):
 | 4      | Histórico de atividades e exportação CSV                                 |
 | 5      | Front-end do quadro com arrastar e soltar                                |
 | 6      | Tema forense, testes de integração, Dockerfile e deploy                  |
-| 7–8    | Extras (tempo real, estatísticas, tema alternativo)                      |
+| 7–8    | Extras (tempo real, estatísticas)                                        |
 
 ## Decisões
 
