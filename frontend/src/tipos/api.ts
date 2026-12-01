@@ -41,6 +41,9 @@ export type TipoEvento =
   | 'TAREFA_EDITADA'
   | 'TAREFA_MOVIDA'
   | 'TAREFA_EXCLUIDA'
+  | 'PROVA_CRIADA'
+  | 'PROVA_EDITADA'
+  | 'PROVA_EXCLUIDA'
 
 /** Item do histórico. `dados` muda conforme o tipo (docs/api.md, "Tipos de evento"). */
 export interface Evento {
@@ -56,6 +59,20 @@ export interface PaginaHistorico {
   itens: Evento[]
   /** null na última página. */
   proximoCursor: string | null
+}
+
+/** Prova de um quadro: fora do kanban, só com data. */
+export interface Prova {
+  id: number
+  quadroId: number
+  titulo: string
+  /** Só a data, no formato AAAA-MM-DD. */
+  data: string
+  conteudo: string | null
+  /** De 0 a 10; null até ser lançada. */
+  nota: number | null
+  criadoEm: string
+  atualizadoEm: string
 }
 
 export interface Usuario {

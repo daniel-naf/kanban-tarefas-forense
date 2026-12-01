@@ -44,7 +44,32 @@ export function descreverEvento(e: Evento): Descricao {
       return { texto: `Excluiu ${entre(txt(e, 'titulo'))}`, detalhe: `de ${txt(e, 'coluna')}` }
     case 'TAREFA_EDITADA':
       return descreverEdicao(e)
+    case 'PROVA_CRIADA':
+      return { texto: `Agendou a prova ${entre(txt(e, 'titulo'))}`, detalhe: `para ${data(txt(e, 'data'))}` }
+    case 'PROVA_EDITADA':
+      return descreverEdicaoProva(e)
+    case 'PROVA_EXCLUIDA':
+      return { texto: `Excluiu a prova ${entre(txt(e, 'titulo'))}`, detalhe: `de ${data(txt(e, 'data'))}` }
   }
+}
+
+const formatoNota = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
+const nota = (valor: unknown) => (typeof valor === 'number' ? formatoNota.format(valor) : 'sem nota')
+
+function descreverEdicaoProva(e: Evento): Descricao {
+  const campos = Array.isArray(e.dados.campos) ? (e.dados.campos as string[]) : []
+  const mudancas: string[] = []
+  if (campos.includes('titulo')) mudancas.push(`título: ${entre(txt(e, 'tituloAnterior'))} → ${entre(txt(e, 'titulo'))}`)
+  if (campos.includes('data')) mudancas.push(`data: ${data(txt(e, 'dataAnterior'))} → ${data(txt(e, 'data'))}`)
+  if (campos.includes('conteudo')) mudancas.push('conteúdo alterado')
+  // Lançar a nota é o caso mais comum: merece uma frase própria.
+  if (campos.length === 1 && campos[0] === 'nota') {
+    return e.dados.nota == null
+      ? { texto: `Apagou a nota de ${entre(txt(e, 'titulo'))}` }
+      : { texto: `Lançou a nota de ${entre(txt(e, 'titulo'))}`, detalhe: nota(e.dados.nota) }
+  }
+  if (campos.includes('nota')) mudancas.push(`nota: ${nota(e.dados.notaAnterior)} → ${nota(e.dados.nota)}`)
+  return { texto: `Editou a prova ${entre(txt(e, 'titulo'))}`, detalhe: mudancas.join(' · ') || undefined }
 }
 
 /** Edição: diz o que mudou e, quando dá, o valor anterior e o novo. */
