@@ -130,15 +130,15 @@ kanban-tarefas-forense/
 │       │   ├── java/com/danielnaf/laboratorio/
 │       │   │   ├── Aplicacao.java  main: Flyway, pool, Tomcat e montagem das dependências
 │       │   │   ├── infra/          Config (variáveis de ambiente), Banco, Transacao, Json
-│       │   │   │   └── http/       ApiServlet, Roteador, Requisicao, Resposta, Servidor (Tomcat)
+│       │   │   │   └── http/       ApiServlet, Roteador, Requisicao, Resposta (JSON ou arquivo em streaming), Servidor
 │       │   │   ├── erro/           ApiException e conversão para problem+json
 │       │   │   ├── seguranca/      FiltroJwt, JwtService, SenhaService
 │       │   │   ├── auth/           AuthRecurso (registro, login) e DTOs
 │       │   │   ├── usuario/        Usuario, UsuarioDao, UsuarioRecurso (/me)
 │       │   │   ├── quadro/         quadros e colunas: recurso, service, DAOs, DTOs
 │       │   │   ├── tarefa/         tarefas e PosicaoService
-│       │   │   ├── historico/      TipoEvento, EventoDao, HistoricoService
-│       │   │   └── exportacao/     ExportacaoRecurso, CsvWriter
+│       │   │   ├── historico/      TipoEvento, EventoDao, HistoricoService (cursor), HistoricoRecurso
+│       │   │   └── exportacao/     ExportacaoService, ExportacaoRecurso, CsvWriter
 │       │   └── resources/
 │       │       ├── db/migration/   migrações Flyway
 │       │       └── logback.xml
@@ -148,7 +148,7 @@ kanban-tarefas-forense/
 ├── frontend/
 │   └── src/
 │       ├── api/           cliente HTTP (único ponto que conhece as URLs)
-│       ├── features/      auth, quadro, historico, exportacao
+│       ├── features/      auth, quadro, historico (o botão de exportar fica no quadro)
 │       ├── temas/         tema forense (padrão) e alternativo
 │       ├── componentes/   componentes genéricos
 │       └── tipos/         tipos TypeScript da API
@@ -174,7 +174,7 @@ Lida de variáveis de ambiente (modelo em [`.env.example`](../.env.example)):
 
 ## Testes
 
-- **Unitários** (`*Test`, `mvn test`): `PosicaoService`, `CsvWriter`, `JwtService`, `Roteador`.
+- **Unitários** (`*Test`, `mvn test`): `PosicaoService`, `CsvWriter` (escape e proteção contra fórmula), cursor e limite do `HistoricoService`, `JwtService`, `SenhaService`, `Roteador`.
 - **Integração** (`*IT`, `mvn verify`): PostgreSQL 16, Flyway aplicado, Tomcat embutido em porta aleatória e chamadas com `java.net.http.HttpClient`. Inclui o teste de isolamento entre dois usuários e o de conflito de versão. O banco vem do `BancoTeste`: se `TESTE_DB_URL` (e `TESTE_DB_USUARIO`/`TESTE_DB_SENHA`) estiver definida, usa esse PostgreSQL, **apagando o schema `public`**; senão, sobe um contêiner com Testcontainers; sem Docker, os testes são pulados.
 - **Usuário nos testes**: os `*IT` usam o `FiltroJwt` real e tokens emitidos com um segredo de teste (`ApiTeste`); o BCrypt roda com custo 4 para ser rápido.
 

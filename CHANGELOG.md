@@ -8,6 +8,8 @@ Mudanças relevantes de cada versão. Formato baseado em [Keep a Changelog](http
 
 - **Contas de usuário**: cadastro, login e `GET /api/usuarios/me`; senha com BCrypt (custo 12, até 72 bytes) e sessão por token JWT de 8 h (ADR 006).
 - **Front-end**: telas de entrar e criar conta, rotas protegidas, saída automática quando o token expira e sincronização da sessão entre abas.
+- **Histórico**: `GET /api/quadros/{id}/historico`, paginado por cursor, e painel lateral no quadro com as ações em português e "Carregar mais".
+- **Exportação CSV**: `GET /api/quadros/{id}/exportar.csv` em streaming (BOM UTF-8, escape RFC 4180, proteção contra fórmula, separador e fuso configuráveis) e botão "Exportar CSV" no quadro.
 
 ### Alterado
 

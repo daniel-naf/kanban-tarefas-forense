@@ -8,12 +8,12 @@ A exportação de um quadro com muitas tarefas não deve carregar tudo na memór
 
 ## Decisão
 
-- **Streaming de ponta a ponta**: o `ExportacaoRecurso` escreve direto no `response.getWriter()`, linha a linha. Na leitura, a conexão fica com `autoCommit = false` e `setFetchSize(500)`; sem isso, o driver do PostgreSQL carrega o resultado inteiro na memória.
+- **Streaming de ponta a ponta**: a rota devolve uma `Resposta.arquivo(...)` com uma `Escrita`, que o `ApiServlet` chama passando o `response.getWriter()`; as linhas vão saindo conforme são lidas. Parâmetros e posse do quadro são conferidos antes (`ExportacaoService.preparar`), para ainda dar para responder `400`/`404` em JSON. Na leitura, a conexão fica com `autoCommit = false` e `setFetchSize(500)`; sem isso, o driver do PostgreSQL carrega o resultado inteiro na memória.
 - **Formato**: regras de escape da RFC 4180 — campo com separador, aspas, `\r` ou `\n` vai entre aspas, e aspas internas são duplicadas. Linhas terminam em `\r\n`. O arquivo começa com BOM UTF-8 para o Excel exibir acentos.
 - **Separador**: `;` por padrão, `,` com `?separador=virgula`. Não usamos a linha `sep=;`, porque ela faz o Excel ignorar o BOM.
 - **Injeção de fórmula**: campos de texto que começam com `=`, `+`, `-`, `@`, tab ou `\r` recebem um `'` na frente (recomendação OWASP para CSV injection).
 - **Datas**: `dd/MM/yyyy HH:mm` no fuso informado em `?fuso=` (padrão `America/Sao_Paulo`).
-- **Cabeçalhos**: os headers HTTP são definidos antes da primeira escrita. Se falhar no meio, o erro só vai para o log, porque a resposta já foi enviada.
+- **Cabeçalhos**: os headers HTTP são definidos antes da primeira escrita. Se a escrita falhar antes de qualquer byte sair (a resposta ainda não foi "comprometida"), o `ApiServlet` descarta tudo e responde `problem+json`; se falhar no meio, o erro só vai para o log, porque a resposta já foi enviada.
 
 ## Consequências
 
