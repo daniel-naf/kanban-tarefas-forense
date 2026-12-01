@@ -3,7 +3,11 @@ package com.danielnaf.laboratorio;
 import com.danielnaf.laboratorio.auth.AuthRecurso;
 import com.danielnaf.laboratorio.auth.AuthService;
 import com.danielnaf.laboratorio.erro.ApiException;
+import com.danielnaf.laboratorio.exportacao.ExportacaoRecurso;
+import com.danielnaf.laboratorio.exportacao.ExportacaoService;
 import com.danielnaf.laboratorio.historico.EventoDao;
+import com.danielnaf.laboratorio.historico.HistoricoRecurso;
+import com.danielnaf.laboratorio.historico.HistoricoService;
 import com.danielnaf.laboratorio.infra.Banco;
 import com.danielnaf.laboratorio.infra.Config;
 import com.danielnaf.laboratorio.infra.Json;
@@ -24,6 +28,7 @@ import com.danielnaf.laboratorio.tarefa.TarefaRecurso;
 import com.danielnaf.laboratorio.tarefa.TarefaService;
 import com.danielnaf.laboratorio.usuario.UsuarioDao;
 import com.zaxxer.hikari.HikariDataSource;
+import java.time.Clock;
 import java.util.Map;
 import javax.sql.DataSource;
 import org.slf4j.Logger;
@@ -60,9 +65,10 @@ public final class Aplicacao {
     public static Roteador rotas(DataSource dataSource, Json json, JwtService jwt, SenhaService senhas) {
         Transacao transacao = new Transacao(dataSource);
         EventoDao eventos = new EventoDao(json);
+        QuadroDao quadroDao = new QuadroDao();
         ColunaDao colunas = new ColunaDao();
         TarefaDao tarefas = new TarefaDao();
-        QuadroService quadros = new QuadroService(transacao, new QuadroDao(), colunas, tarefas, eventos);
+        QuadroService quadros = new QuadroService(transacao, quadroDao, colunas, tarefas, eventos);
         TarefaService tarefaService = new TarefaService(transacao, tarefas, colunas, eventos, new PosicaoService());
         AuthService auth = new AuthService(transacao, new UsuarioDao(), senhas, jwt);
 
@@ -78,6 +84,8 @@ public final class Aplicacao {
         new AuthRecurso(auth).registrar(roteador);
         new QuadroRecurso(quadros).registrar(roteador);
         new TarefaRecurso(tarefaService).registrar(roteador);
+        new HistoricoRecurso(new HistoricoService(transacao, quadroDao, eventos)).registrar(roteador);
+        new ExportacaoRecurso(new ExportacaoService(transacao, quadroDao, Clock.systemUTC())).registrar(roteador);
         return roteador;
     }
 }

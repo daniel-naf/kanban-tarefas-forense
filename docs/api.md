@@ -258,7 +258,9 @@ Mais recentes primeiro. `limite` entre 1 e 100 (padrão 20). `cursor` vem da res
 }
 ```
 
-`proximoCursor` é `null` quando não há mais páginas. Implementação: Base64 do último `id`, consulta `WHERE quadro_id = ? AND id < ? ORDER BY id DESC LIMIT ?+1`.
+`proximoCursor` é `null` quando não há mais páginas. Implementação: Base64 (URL-safe, sem `=`) do último `id`, consulta `WHERE quadro_id = ? AND id < ? ORDER BY id DESC LIMIT ?+1`. Eventos novos que chegam entre uma página e outra não deslocam as seguintes (não há `OFFSET`).
+
+`dados` vem como objeto JSON. Erros: `limite` fora de 1–100 ou não numérico e `cursor` inválido → `400 VALIDACAO` com o campo correspondente; quadro de outro usuário → `404`.
 
 ### Tipos de evento
 
@@ -291,4 +293,6 @@ id;titulo;descricao;coluna;ordem;prazo;prioridade;criado_em;atualizado_em
 101;Ler sobre Servlet 6.1;;A fazer;1;04/12/2026;Alta;29/11/2026 14:05;29/11/2026 14:05
 ```
 
-Ordenação: colunas por posição, tarefas por posição; `ordem` é a posição 1-based dentro da coluna. Detalhes de escape em [ADR 003](adr/003-exportacao-csv-em-streaming.md).
+Ordenação: colunas por posição, tarefas por posição; `ordem` é a posição 1-based dentro da coluna. `prioridade` sai com o rótulo em português (`Baixa`, `Média`, `Alta`, `Urgente`). O front envia `fuso` com o fuso do navegador. Detalhes de escape em [ADR 003](adr/003-exportacao-csv-em-streaming.md).
+
+Erros são conferidos **antes** do primeiro byte do arquivo: `separador` ou `fuso` inválidos → `400 VALIDACAO` (com todos os campos errados); quadro de outro usuário → `404`. Nesses casos a resposta é `problem+json`, sem `Content-Disposition`.

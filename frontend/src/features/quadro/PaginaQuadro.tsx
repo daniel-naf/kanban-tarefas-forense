@@ -15,11 +15,12 @@ import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { buscarQuadro, criarColuna, excluirQuadro, renomearQuadro } from '../../api/quadros'
+import { buscarQuadro, criarColuna, excluirQuadro, exportarCsv, renomearQuadro } from '../../api/quadros'
 import { BotaoConfirmar } from '../../componentes/BotaoConfirmar'
 import { FormularioRapido } from '../../componentes/FormularioRapido'
 import { TituloEditavel } from '../../componentes/TituloEditavel'
 import type { Coluna } from '../../tipos/api'
+import { PainelHistorico } from '../historico/PainelHistorico'
 import { ConteudoCartao } from './CartaoTarefa'
 import { ColunaDoQuadro } from './ColunaDoQuadro'
 import { EditorTarefa } from './EditorTarefa'
@@ -39,6 +40,8 @@ export function PaginaQuadro() {
   const [aviso, setAviso] = useState<string | null>(null)
   // Guardamos só o id: a tarefa em si vem sempre da versão mais recente do quadro.
   const [tarefaAbertaId, setTarefaAbertaId] = useState<number | null>(null)
+  const [historicoAberto, setHistoricoAberto] = useState(false)
+  const [exportando, setExportando] = useState(false)
   const mover = useMoverTarefa(id, setAviso)
   const navegar = useNavigate()
 
@@ -94,6 +97,17 @@ export function PaginaQuadro() {
       navegar('/')
     } catch (e) {
       setAviso(e instanceof Error ? e.message : 'Não foi possível excluir o quadro.')
+    }
+  }
+
+  async function exportar() {
+    setExportando(true)
+    try {
+      await exportarCsv(id)
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : 'Não foi possível exportar o quadro.')
+    } finally {
+      setExportando(false)
     }
   }
 
@@ -181,6 +195,14 @@ export function PaginaQuadro() {
             aoSalvar={renomear}
           />
         </h1>
+        <div className="acoes-quadro">
+          <button type="button" className="botao-secundario" onClick={() => setHistoricoAberto(true)}>
+            Histórico
+          </button>
+          <button type="button" className="botao-secundario" disabled={exportando} onClick={exportar}>
+            {exportando ? 'Exportando…' : 'Exportar CSV'}
+          </button>
+        </div>
         <BotaoConfirmar
           className="excluir-quadro"
           rotulo="Excluir quadro"
@@ -247,6 +269,8 @@ export function PaginaQuadro() {
           aoMudar={recarregar}
         />
       )}
+
+      {historicoAberto && <PainelHistorico quadroId={id} aoFechar={() => setHistoricoAberto(false)} />}
     </section>
   )
 }
