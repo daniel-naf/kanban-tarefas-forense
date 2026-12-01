@@ -1,24 +1,13 @@
 /*
- * Tema base (neutro). Todas as cores e medidas vêm destas variáveis:
- * o tema forense (semana 6) e o alternativo só vão trocar os valores.
+ * Estrutura comum aos temas. Nenhuma cor fica aqui: todas vêm de variáveis definidas em
+ * forense.css (padrão) e claro.css. Trocar de tema é só trocar o atributo data-tema do <html>.
  */
 :root {
-  --cor-fundo: #f3f4f6;
-  --cor-superficie: #ffffff;
-  --cor-coluna: #e7e9ee;
-  --cor-texto: #1f2430;
-  --cor-texto-suave: #5d6475;
-  --cor-borda: #d5d9e0;
-  --cor-destaque: #2f5bd3;
-  --cor-destaque-texto: #ffffff;
-  --cor-erro: #b42318;
-
-  --raio: 8px;
-  --sombra-cartao: 0 1px 2px rgb(16 24 40 / 0.08);
+  --raio: 6px;
   --fonte: system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Etiquetas técnicas (códigos de amostra, contadores, selos). */
+  --fonte-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
   --largura-coluna: 280px;
-
-  color-scheme: light;
 }
 
 *,
@@ -36,12 +25,19 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
 a {
   color: inherit;
+}
+
+::selection {
+  background: var(--cor-destaque);
+  color: var(--cor-destaque-texto);
 }
 
 /* ---- moldura ---- */
@@ -52,16 +48,21 @@ a {
   flex-direction: column;
 }
 
+/* Cabeçalho com uma linha fina vermelha embaixo, como a faixa de uma etiqueta de laboratório. */
 .cabecalho {
   display: flex;
   align-items: center;
+  gap: 16px;
   padding: 0 24px;
   height: 56px;
   background: var(--cor-superficie);
-  border-bottom: 1px solid var(--cor-borda);
+  border-bottom: 2px solid var(--cor-destaque);
 }
 
 .marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 700;
   font-size: 1.1rem;
   text-decoration: none;
@@ -69,13 +70,31 @@ a {
 }
 
 .marca span {
+  color: var(--cor-link);
+}
+
+.marca-gota {
+  width: 18px;
+  height: 18px;
   color: var(--cor-destaque);
 }
 
+.acoes-cabecalho {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Fundo de papel milimetrado: duas camadas de linhas finas, uma horizontal e outra vertical. */
 .conteudo {
   flex: 1;
   padding: 24px;
   min-width: 0;
+  background-image:
+    linear-gradient(var(--cor-grade) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cor-grade) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 /* ---- elementos comuns ---- */
@@ -88,6 +107,11 @@ a {
   color: var(--cor-destaque-texto);
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.botao:hover:not(:disabled) {
+  background: var(--cor-destaque-forte);
 }
 
 .botao:disabled {
@@ -106,7 +130,8 @@ a {
 }
 
 .botao-texto:hover {
-  background: rgb(0 0 0 / 0.06);
+  background: var(--cor-hover);
+  color: var(--cor-texto);
 }
 
 /* Ação comum, com menos destaque que o .botao principal. */
@@ -118,10 +143,11 @@ a {
   color: var(--cor-texto);
   font-size: 0.9rem;
   cursor: pointer;
+  transition: border-color 0.15s;
 }
 
-.botao-secundario:hover {
-  border-color: var(--cor-texto-suave);
+.botao-secundario:hover:not(:disabled) {
+  border-color: var(--cor-destaque);
 }
 
 .botao-secundario:disabled {
@@ -134,12 +160,27 @@ a {
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio);
   padding: 8px 10px;
-  background: var(--cor-superficie);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+
+.campo::placeholder {
+  color: var(--cor-texto-suave);
 }
 
 .campo:focus {
   outline: 2px solid var(--cor-destaque);
   outline-offset: -1px;
+}
+
+select.campo {
+  cursor: pointer;
+}
+
+/* Foco do teclado sempre visível, na cor do tema. */
+:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
 }
 
 .aviso {
@@ -169,7 +210,7 @@ a {
 }
 
 .botao-perigo.armado {
-  background: #fdecea;
+  background: var(--cor-erro-fundo);
   font-weight: 600;
 }
 
@@ -189,7 +230,7 @@ a {
 }
 
 .titulo-editavel:hover {
-  background: rgb(0 0 0 / 0.06);
+  background: var(--cor-hover);
 }
 
 .titulo-editavel-campo {
@@ -202,15 +243,16 @@ a {
 .dialogo {
   width: min(560px, calc(100vw - 32px));
   padding: 0;
-  border: none;
+  border: 1px solid var(--cor-borda);
+  border-top: 3px solid var(--cor-destaque);
   border-radius: calc(var(--raio) * 1.5);
   background: var(--cor-superficie);
   color: var(--cor-texto);
-  box-shadow: 0 24px 48px rgb(16 24 40 / 0.25);
+  box-shadow: var(--sombra-elevada);
 }
 
 .dialogo::backdrop {
-  background: rgb(16 24 40 / 0.45);
+  background: var(--cor-veu);
 }
 
 .dialogo-caixa {
@@ -229,19 +271,16 @@ a {
   font-size: 1.1rem;
 }
 
-/* ---- prioridade e prazo ---- */
+/* ---- seletor de tema ---- */
 
-:root {
-  --prioridade-baixa: #64748b;
-  --prioridade-media: #2f5bd3;
-  --prioridade-alta: #c2410c;
-  --prioridade-urgente: #b42318;
-
-  --prazo-atrasada: #b42318;
-  --prazo-hoje: #c2410c;
-  --prazo-proximo: #a16207;
+.seletor-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
 }
 
-select.campo {
-  cursor: pointer;
+.seletor-tema svg {
+  width: 16px;
+  height: 16px;
 }

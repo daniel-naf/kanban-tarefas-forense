@@ -70,4 +70,61 @@ class ConfigTest {
                 "DB_SENHA", "com espaço",
                 "JWT_SEGREDO", "abc=def"));
     }
+
+    @Test
+    void portaDaHospedagemEmPortEPortaTemPrioridade() {
+        assertThat(Config.de(Map.of("PORT", "10000", "JWT_SEGREDO", SEGREDO)).porta()).isEqualTo(10000);
+        assertThat(Config.de(Map.of("PORT", "10000", "PORTA", "9090", "JWT_SEGREDO", SEGREDO)).porta()).isEqualTo(9090);
+    }
+
+    @Test
+    void databaseUrlViraJdbcComUsuarioESenhaSeparados() {
+        Config c = Config.de(Map.of("JWT_SEGREDO", SEGREDO,
+                "DATABASE_URL", "postgres://kanban_user:s3nh%40forte@dpg-abc.oregon-postgres.render.com:5432/kanban?sslmode=require"));
+
+        assertThat(c.dbUrl()).isEqualTo("jdbc:postgresql://dpg-abc.oregon-postgres.render.com:5432/kanban?sslmode=require");
+        assertThat(c.dbUsuario()).isEqualTo("kanban_user");
+        assertThat(c.dbSenha()).isEqualTo("s3nh@forte");
+    }
+
+    @Test
+    void databaseUrlSemPortaNoFormatoPostgresql() {
+        Config c = Config.de(Map.of("JWT_SEGREDO", SEGREDO,
+                "DATABASE_URL", "postgresql://eu:x@ep-algo.neon.tech/neondb?sslmode=require&channel_binding=require"));
+
+        assertThat(c.dbUrl()).isEqualTo("jdbc:postgresql://ep-algo.neon.tech/neondb?sslmode=require&channel_binding=require");
+        assertThat(c.dbUsuario()).isEqualTo("eu");
+    }
+
+    @Test
+    void dbUrlExplicitaTemPrioridadeSobreDatabaseUrl() {
+        Config c = Config.de(Map.of("JWT_SEGREDO", SEGREDO, "DB_URL", "jdbc:postgresql://local/x",
+                "DATABASE_URL", "postgres://a:b@remoto/y"));
+
+        assertThat(c.dbUrl()).isEqualTo("jdbc:postgresql://local/x");
+        assertThat(c.dbUsuario()).isEqualTo("kanban");
+    }
+
+    @Test
+    void databaseUrlInvalidaFalhaComMensagemClara() {
+        assertThatThrownBy(() -> Config.de(Map.of("JWT_SEGREDO", SEGREDO, "DATABASE_URL", "mysql://a:b@h/d")))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("DATABASE_URL");
+    }
+
+    @Test
+    void cadastroAbertoPorPadraoEFechavel() {
+        assertThat(Config.de(Map.of("JWT_SEGREDO", SEGREDO)).cadastroAberto()).isTrue();
+        assertThat(Config.de(Map.of("JWT_SEGREDO", SEGREDO, "CADASTRO_ABERTO", "false")).cadastroAberto()).isFalse();
+        assertThat(Config.de(Map.of("JWT_SEGREDO", SEGREDO, "CADASTRO_ABERTO", "FALSE")).cadastroAberto()).isFalse();
+        assertThatThrownBy(() -> Config.de(Map.of("JWT_SEGREDO", SEGREDO, "CADASTRO_ABERTO", "talvez")))
+                .hasMessageContaining("CADASTRO_ABERTO");
+    }
+
+    @Test
+    void frontendDirOpcional() {
+        assertThat(Config.de(Map.of("JWT_SEGREDO", SEGREDO)).frontendDir()).isNull();
+        assertThat(Config.de(Map.of("JWT_SEGREDO", SEGREDO, "FRONTEND_DIR", "/app/frontend")).frontendDir())
+                .isEqualTo("/app/frontend");
+    }
 }

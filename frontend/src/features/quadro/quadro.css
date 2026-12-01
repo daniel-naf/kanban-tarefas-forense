@@ -41,22 +41,33 @@
   gap: 16px;
 }
 
+/* Quadro na lista: uma pasta de caso, com a borda de cima vermelha. */
 .cartao-quadro {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   padding: 16px;
   min-height: 96px;
   background: var(--cor-superficie);
   border: 1px solid var(--cor-borda);
+  border-top: 3px solid var(--cor-destaque);
   border-radius: var(--raio);
   box-shadow: var(--sombra-cartao);
   text-decoration: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, transform 0.15s;
 }
 
 .cartao-quadro:hover {
   border-color: var(--cor-destaque);
+  transform: translateY(-1px);
+}
+
+.codigo-caso {
+  font-family: var(--fonte-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
 }
 
 .cartao-quadro small {
@@ -91,6 +102,7 @@
   padding-bottom: 16px;
 }
 
+/* Coluna: uma bandeja de amostras. */
 .coluna {
   flex: 0 0 var(--largura-coluna);
   display: flex;
@@ -98,12 +110,13 @@
   gap: 8px;
   padding: 12px;
   background: var(--cor-coluna);
+  border: 1px solid var(--cor-borda);
   border-radius: var(--raio);
 }
 
 .coluna-nova {
   background: transparent;
-  border: 1px dashed var(--cor-borda);
+  border-style: dashed;
 }
 
 .cabecalho-coluna {
@@ -113,17 +126,30 @@
   padding: 0 4px;
 }
 
+/* Nome da coluna como etiqueta técnica: monoespaçada, em maiúsculas e espaçada. */
 .cabecalho-coluna h2 {
   margin: 0;
-  font-size: 0.95rem;
+  font-family: var(--fonte-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+/* Ao renomear, o campo mostra o texto como ele é. */
+.cabecalho-coluna .titulo-editavel-campo {
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .contador {
   min-width: 24px;
   padding: 0 8px;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.08);
-  font-size: 0.8rem;
+  background: var(--cor-contador);
+  font-family: var(--fonte-mono);
+  font-size: 0.75rem;
   text-align: center;
   color: var(--cor-texto-suave);
 }
@@ -138,16 +164,49 @@
   min-height: 8px;
 }
 
+/*
+ * Cartão: uma lâmina de amostra. A faixa da esquerda tem a cor da prioridade
+ * (data-prioridade vem do React), para bater o olho e saber o que é mais urgente.
+ */
 .cartao {
-  padding: 10px 12px;
+  padding: 10px 12px 10px 11px;
   background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-left: 3px solid var(--prioridade-media);
   border-radius: var(--raio);
   box-shadow: var(--sombra-cartao);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.cartao:hover {
+  background: var(--cor-superficie-alta);
+}
+
+.cartao[data-prioridade='BAIXA'] { border-left-color: var(--prioridade-baixa); }
+.cartao[data-prioridade='MEDIA'] { border-left-color: var(--prioridade-media); }
+.cartao[data-prioridade='ALTA'] { border-left-color: var(--prioridade-alta); }
+.cartao[data-prioridade='URGENTE'] { border-left-color: var(--prioridade-urgente); }
+
+.topo-cartao {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .titulo-cartao {
+  flex: 1;
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.codigo-amostra {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-family: var(--fonte-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-suave);
+  opacity: 0.8;
 }
 
 .descricao-cartao {
@@ -179,7 +238,7 @@
 /* O cartão que acompanha o cursor. */
 .cartao-arrastando {
   cursor: grabbing;
-  box-shadow: 0 10px 24px rgb(16 24 40 / 0.22);
+  box-shadow: var(--sombra-elevada);
   transform: rotate(2deg);
 }
 
@@ -192,9 +251,9 @@
   margin: 0 0 12px;
   padding: 10px 14px;
   border-radius: var(--raio);
-  background: #fdecea;
+  background: var(--cor-erro-fundo);
   color: var(--cor-erro);
-  border: 1px solid #f5c2bd;
+  border: 1px solid var(--cor-erro-borda);
 }
 
 /* ---- edição ---- */
@@ -267,14 +326,18 @@
   margin-top: 8px;
 }
 
+/* Selos como etiquetas de laboratório: monoespaçados, em maiúsculas, cantos pouco arredondados. */
 .selo {
   display: inline-flex;
   align-items: center;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-family: var(--fonte-mono);
+  font-size: 0.68rem;
   font-weight: 600;
-  line-height: 1.6;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.7;
   border: 1px solid currentColor;
   color: var(--cor-texto-suave);
 }
@@ -285,13 +348,13 @@
 
 /* Urgente se destaca com fundo cheio. */
 .prioridade-urgente {
-  color: #fff;
+  color: var(--cor-destaque-texto);
   background: var(--prioridade-urgente);
   border-color: var(--prioridade-urgente);
 }
 
 .prazo-atrasada {
-  color: #fff;
+  color: var(--cor-destaque-texto);
   background: var(--prazo-atrasada);
   border-color: var(--prazo-atrasada);
 }
@@ -307,6 +370,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 10px;
+  border: 1px solid var(--cor-borda);
   background: var(--cor-superficie);
   border-radius: var(--raio);
   box-shadow: var(--sombra-cartao);

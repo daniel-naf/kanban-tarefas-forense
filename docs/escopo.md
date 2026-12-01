@@ -34,7 +34,7 @@ Back-end em **Jakarta Servlet puro** (Tomcat embutido, sem Spring), PostgreSQL e
 - **Etiquetas por matéria** (prioridade para 2027): etiquetas com nome e cor, várias por tarefa, e filtro do quadro por etiqueta.
 - Tempo real entre abas (SSE).
 - Estatísticas do quadro (tarefas por coluna, concluídas por semana).
-- Tema alternativo (a pasta `frontend/src/temas/` já está prevista).
+- ~~Tema alternativo~~: entregue junto com o tema forense (tema claro, com alternância no cabeçalho).
 - Reordenar colunas.
 
 ## Decisões consolidadas
@@ -46,16 +46,17 @@ Back-end em **Jakarta Servlet puro** (Tomcat embutido, sem Spring), PostgreSQL e
 | 3  | Endpoints que faltavam       | Adicionados `DELETE /api/tarefas/{id}`, `PATCH /api/colunas/{id}`, `DELETE /api/colunas/{id}`, `GET /api/usuarios/me`. Reordenar colunas fica para os extras. |
 | 4  | Colunas padrão               | Todo quadro nasce com *A fazer*, *Em andamento* e *Concluído*. Colunas podem ser criadas, renomeadas e excluídas depois.                                      |
 | 5  | Bloqueio × versão            | Convivem: o cliente envia `versao` em toda escrita de tarefa. Toda escrita trava a tarefa (`FOR UPDATE`) e confere a versão; mover trava antes a coluna destino ([ADR 002](adr/002-controle-otimista-por-versao.md)). |
-| 6  | Tipos de evento              | 9 tipos fixos, com `dados` definidos em [api.md](api.md#tipos-de-evento). O título da tarefa é copiado no evento para o histórico sobreviver à exclusão.     |
+| 6  | Tipos de evento              | 12 tipos fixos (9 de quadro, coluna e tarefa; 3 de prova), com `dados` definidos em [api.md](api.md#tipos-de-evento). O título da tarefa é copiado no evento para o histórico sobreviver à exclusão.     |
 | 7  | Colunas do CSV               | `id; titulo; descricao; coluna; ordem; prazo; prioridade; criado_em; atualizado_em`. Separador `;` por padrão (Excel pt-BR), datas no fuso `America/Sao_Paulo`.                  |
 | 8  | Exclusões                    | Exclusão física. Quadro remove colunas, tarefas e eventos em cascata. Coluna só é excluída se vazia (`409`). Tarefa excluída mantém seus eventos (`tarefa_id` vira `NULL`). |
 | 9  | JWT                          | HS256, expiração de 8 h, sem refresh. Enviado em `Authorization: Bearer`. Front guarda em `localStorage` (compartilhado entre abas) ([ADR 006](adr/006-autenticacao-jwt-stateless.md)). |
 | 10 | Formato de erro              | `application/problem+json` (RFC 9457) com campo extra `codigo`.                                                                                               |
 | 11 | Build                        | Maven, gerando um JAR executável (`maven-shade-plugin`).                                                                                                      |
 | 12 | Java                         | **Java 25 (LTS)** — é o JDK instalado e a LTS atual.                                                                                                          |
-| 13 | Deploy                       | Uma imagem Docker: Tomcat serve a API em `/api` e o build do front em `/`. Mesma origem, sem CORS. Provedor (Render, Railway ou Fly.io) escolhido na semana 6. |
+| 13 | Deploy                       | Uma imagem Docker: Tomcat serve a API em `/api` e o build do front em `/`. Mesma origem, sem CORS. App no **Render** (plano grátis, deploy pelo Dockerfile) e banco no **Neon** (o PostgreSQL grátis do Render expira em 30 dias; o do Neon não). Um workflow do GitHub acessa o site a cada 10 min para o Render não dormir. |
 | 14 | IDs                          | `bigint` identity. A posse é sempre verificada; recurso de outro usuário responde `404`.                                                                     |
 | 15 | Prazo e prioridade           | Obrigatórios em toda tarefa. Prazo é só a data (`date`); prioridade é `BAIXA`, `MEDIA`, `ALTA` ou `URGENTE`. O cartão mostra a prioridade e o prazo (atrasada, hoje, amanhã, esta semana). A ordem dentro da coluna continua manual (arrastar). |
+| 16 | Provas                       | Ficam **fora do kanban**, numa seção abaixo das colunas de cada quadro: título, data, conteúdo opcional e nota opcional (0 a 10, até duas casas). Sem coluna, posição nem versão. Depois da data, aparecem em "Realizadas". Criar, editar e excluir geram eventos no histórico. |
 
 ## Pré-requisitos da máquina
 

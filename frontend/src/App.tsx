@@ -1,4 +1,6 @@
 import { Link, Route, Routes } from 'react-router'
+import { Gota } from './componentes/Ilustracoes'
+import { SeletorTema } from './componentes/SeletorTema'
 import { useSessao } from './features/auth/contexto'
 import { PaginaAcesso } from './features/auth/PaginaAcesso'
 import { RotaProtegida } from './features/auth/RotaProtegida'
@@ -13,16 +15,20 @@ export default function App() {
     <div className="app">
       <header className="cabecalho">
         <Link to="/" className="marca">
+          <Gota className="marca-gota" />
           Kanban <span>Forense</span>
         </Link>
-        {usuario && (
-          <div className="usuario-logado">
-            <span>{usuario.nome}</span>
-            <button type="button" className="botao-texto" onClick={sair}>
-              Sair
-            </button>
-          </div>
-        )}
+        <div className="acoes-cabecalho">
+          <SeletorTema />
+          {usuario && (
+            <div className="usuario-logado">
+              <span>{usuario.nome}</span>
+              <button type="button" className="botao-texto" onClick={sair}>
+                Sair
+              </button>
+            </div>
+          )}
+        </div>
       </header>
       <main className="conteudo">
         <Routes>

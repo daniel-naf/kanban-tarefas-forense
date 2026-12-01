@@ -33,15 +33,22 @@ public final class AuthService {
     private final UsuarioDao usuarios;
     private final SenhaService senhas;
     private final JwtService jwt;
+    private final boolean cadastroAberto;
 
-    public AuthService(Transacao transacao, UsuarioDao usuarios, SenhaService senhas, JwtService jwt) {
+    public AuthService(Transacao transacao, UsuarioDao usuarios, SenhaService senhas, JwtService jwt,
+                       boolean cadastroAberto) {
         this.transacao = transacao;
         this.usuarios = usuarios;
         this.senhas = senhas;
         this.jwt = jwt;
+        this.cadastroAberto = cadastroAberto;
     }
 
+    /** Com {@code CADASTRO_ABERTO=false}, ninguém mais cria conta: só quem já tem entra. */
     public SessaoResposta registrar(RegistroEntrada entrada) {
+        if (!cadastroAberto) {
+            throw ApiException.proibido("CADASTRO_FECHADO", "Este laboratório não aceita novos cadastros.");
+        }
         Validacao v = new Validacao();
         String email = validarEmail(v, entrada.email());
         String nome = v.texto("nome", entrada.nome(), 1, NOME_MAX);

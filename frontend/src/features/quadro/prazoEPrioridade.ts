@@ -16,7 +16,7 @@ export type SituacaoPrazo = 'atrasada' | 'hoje' | 'amanha' | 'semana' | 'futura'
  * "2027-03-15" vira uma data LOCAL. Cuidado: new Date("2027-03-15") seria meia-noite em UTC,
  * que no Brasil ainda é o dia 14, e o prazo apareceria um dia antes.
  */
-function dataLocal(iso: string): Date {
+export function dataLocal(iso: string): Date {
   const [ano, mes, dia] = iso.split('-').map(Number)
   return new Date(ano, mes - 1, dia)
 }
@@ -27,9 +27,14 @@ export function hojeIso(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export function situacaoPrazo(prazo: string, hoje = new Date()): SituacaoPrazo {
+/** Dias de hoje até a data (negativo se já passou). Conta dias do calendário, não 24 h corridas. */
+export function diasAte(iso: string, hoje = new Date()): number {
   const inicioDeHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
-  const dias = Math.round((dataLocal(prazo).getTime() - inicioDeHoje.getTime()) / 86_400_000)
+  return Math.round((dataLocal(iso).getTime() - inicioDeHoje.getTime()) / 86_400_000)
+}
+
+export function situacaoPrazo(prazo: string, hoje = new Date()): SituacaoPrazo {
+  const dias = diasAte(prazo, hoje)
   if (dias < 0) return 'atrasada'
   if (dias === 0) return 'hoje'
   if (dias === 1) return 'amanha'

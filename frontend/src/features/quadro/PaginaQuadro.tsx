@@ -21,6 +21,7 @@ import { FormularioRapido } from '../../componentes/FormularioRapido'
 import { TituloEditavel } from '../../componentes/TituloEditavel'
 import type { Coluna } from '../../tipos/api'
 import { PainelHistorico } from '../historico/PainelHistorico'
+import { SecaoProvas } from '../provas/SecaoProvas'
 import { ConteudoCartao } from './CartaoTarefa'
 import { ColunaDoQuadro } from './ColunaDoQuadro'
 import { EditorTarefa } from './EditorTarefa'
@@ -254,12 +255,14 @@ export function PaginaQuadro() {
         {/* O cartão que "voa" sob o cursor enquanto é arrastado. */}
         <DragOverlay>
           {tarefaArrastada && (
-            <div className="cartao cartao-arrastando">
+            <div className="cartao cartao-arrastando" data-prioridade={tarefaArrastada.prioridade}>
               <ConteudoCartao tarefa={tarefaArrastada} />
             </div>
           )}
         </DragOverlay>
       </DndContext>
+
+      <SecaoProvas quadroId={id} avisar={setAviso} />
 
       {tarefaAberta && (
         <EditorTarefa

@@ -39,7 +39,7 @@ class ApiServletTest {
                 .get("/falha", req -> {
                     throw new IllegalStateException("segredo interno");
                 });
-        servidor = Servidor.iniciar(0, rotas, JSON);
+        servidor = Servidor.iniciar(0, rotas, JSON, null);
     }
 
     @AfterAll
