@@ -23,7 +23,7 @@ export function SeletorTema() {
       title={`Usar tema ${proximo}`}
     >
       {proximo === 'claro' ? <IconeSol /> : <IconeLua />}
-      <span>{proximo === 'claro' ? 'Claro' : 'Forense'}</span>
+      <span className="rotulo-tema">{proximo === 'claro' ? 'Claro' : 'Forense'}</span>
     </button>
   )
 }

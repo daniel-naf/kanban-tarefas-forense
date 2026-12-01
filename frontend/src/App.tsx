@@ -22,7 +22,7 @@ export default function App() {
           <SeletorTema />
           {usuario && (
             <div className="usuario-logado">
-              <span>{usuario.nome}</span>
+              <span className="nome-usuario">{usuario.nome}</span>
               <button type="button" className="botao-texto" onClick={sair}>
                 Sair
               </button>

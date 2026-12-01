@@ -286,6 +286,13 @@
   opacity: 1;
 }
 
+/* Telas de toque não têm "hover": o botão ficaria invisível para sempre. */
+@media (hover: none) {
+  .excluir-coluna {
+    opacity: 1;
+  }
+}
+
 .editor-tarefa {
   display: flex;
   flex-direction: column;
@@ -381,8 +388,13 @@
   gap: 8px;
 }
 
+.linha-campos {
+  flex-wrap: wrap;
+}
+
+/* Lado a lado quando cabe; um embaixo do outro quando a tela é estreita. */
 .linha-campos > * {
-  flex: 1;
+  flex: 1 1 140px;
   min-width: 0;
 }
 
@@ -395,4 +407,49 @@
 .nova-tarefa .erro {
   margin: 0;
   font-size: 0.85rem;
+}
+
+/* ---- telas estreitas (celular) ---- */
+
+@media (max-width: 640px) {
+  /*
+   * Topo do quadro em duas linhas: "← Quadros" e o título em cima;
+   * Histórico, Exportar e Excluir embaixo. Sem isso, o título era espremido até sumir.
+   */
+  .topo-quadro {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .topo-quadro h1 {
+    flex: 1 1 60%;
+    font-size: 1.2rem;
+  }
+
+  .excluir-quadro {
+    margin-left: auto;
+  }
+
+  /* Cada coluna quase na largura da tela, deixando ver a ponta da próxima (convite para rolar). */
+  .colunas {
+    --largura-coluna: min(280px, 82vw);
+    gap: 12px;
+    scroll-snap-type: x proximity;
+  }
+
+  .coluna {
+    scroll-snap-align: start;
+  }
+
+  .lista-quadros h1 {
+    font-size: 1.3rem;
+  }
+}
+
+/*
+ * Cartões no toque: o dedo continua rolando a tela normalmente; "manipulation" só desliga o zoom
+ * por toque duplo, que atrapalharia o "segurar para arrastar" do dnd-kit.
+ */
+.cartao {
+  touch-action: manipulation;
 }
