@@ -1,33 +1,78 @@
 # Arquitetura
 
-Kanban pessoal de tarefas com visual inspirado em laboratório forense. O domínio é o de tarefas comuns; o tema é apenas estético.
+Kanban pessoal de tarefas com visual inspirado em laboratório forense. O domínio é o de tarefas comuns; o tema é apenas estético. Escopo e decisões consolidadas em [escopo.md](escopo.md); contrato HTTP em [api.md](api.md).
 
 ## Visão geral
 
 ```mermaid
 flowchart LR
     U[Usuário] --> F[Front-end React]
-    F -- HTTPS / JSON + JWT --> A[API Spring Boot]
-    A --> S[Services]
-    S --> R[Repositories JPA]
-    R --> DB[(PostgreSQL)]
-    A -. migrações .-> FW[Flyway]
+    F -- JSON + Bearer JWT --> T[Tomcat embutido]
+    subgraph JAR executável
+      T --> FJ[FiltroJwt]
+      FJ --> AS[ApiServlet /api/*]
+      AS --> RT[Roteador]
+      RT --> RC[Recursos]
+      RC --> SV[Services]
+      SV --> DAO[DAOs JDBC]
+      T --> ST[DefaultServlet / → build do front]
+    end
+    DAO --> HK[HikariCP] --> DB[(PostgreSQL)]
+    FW[Flyway] -. migra na inicialização .-> DB
 ```
 
-- **Front-end**: React + Vite + TypeScript, dnd-kit (arrastar e soltar), TanStack Query (cache e atualização otimista).
-- **API**: Spring Boot (Java 21), camadas controller → service → repository, DTOs na borda.
-- **Banco**: PostgreSQL, esquema versionado com Flyway.
-- **Autenticação**: JWT, senhas com BCrypt.
+- **Servidor**: Tomcat 11 embutido (Jakarta Servlet 6.1), iniciado por `Aplicacao.main()`. Sem Spring ([ADR 004](adr/004-servlet-sem-framework.md)).
+- **Entrada HTTP**: um único `ApiServlet` mapeado em `/api/*` recebe tudo e delega a um `Roteador` (método + padrão de caminho → handler). Erros viram `application/problem+json` num único ponto.
+- **Segurança**: `FiltroJwt` em `/api/*` (exceto `/api/auth/*`) valida o token e coloca o `usuarioId` como atributo da requisição.
+- **Camadas**: recurso (HTTP, DTOs) → service (regras e transação) → DAO (SQL). Injeção de dependências manual, montada em `Aplicacao`.
+- **Banco**: PostgreSQL 16, JDBC puro com HikariCP ([ADR 005](adr/005-jdbc-sem-orm.md)); esquema versionado com Flyway, aplicado ao subir a aplicação.
+- **JSON**: Jackson 2 (o mesmo usado internamente pelo jjwt).
+- **Front-end**: React + Vite + TypeScript, dnd-kit (arrastar e soltar), TanStack Query (cache e atualização otimista), React Router. Em desenvolvimento, o Vite faz proxy de `/api` para `localhost:8080`; em produção, o próprio Tomcat serve o `dist/`. Mesma origem nos dois casos, então não há CORS.
+
+## Dependências
+
+Versões estáveis conferidas no Maven Central e no npm em 29/11/2026.
+
+### Back-end (`backend/pom.xml`)
+
+| Artefato                                       | Versão  | Papel                                    |
+|------------------------------------------------|---------|------------------------------------------|
+| `org.apache.tomcat.embed:tomcat-embed-core`    | 11.0.29 | servidor + API Servlet 6.1               |
+| `com.fasterxml.jackson:jackson-bom`            | 2.23.0  | JSON (`databind`, `datatype-jsr310`)     |
+| `io.jsonwebtoken:jjwt-*`                       | 0.13.0  | emissão e validação de JWT               |
+| `at.favre.lib:bcrypt`                          | 0.10.2  | hash de senha                            |
+| `org.postgresql:postgresql`                    | 42.7.15 | driver JDBC                              |
+| `com.zaxxer:HikariCP`                          | 7.1.0   | pool de conexões                         |
+| `org.flywaydb:flyway-core` + `-database-postgresql` | 13.13.0 | migrações                           |
+| `org.slf4j:slf4j-api` / `ch.qos.logback:logback-classic` | 2.0.20 / 1.6.8 | logs                     |
+| `org.junit:junit-bom`                          | 6.1.3   | testes                                   |
+| `org.assertj:assertj-core`                     | 3.27.7  | asserções                                |
+| `org.testcontainers:testcontainers-bom`        | 2.0.5   | PostgreSQL real nos testes de integração |
+
+### Front-end (`frontend/package.json`, semana 5)
+
+| Pacote                                   | Versão   |
+|------------------------------------------|----------|
+| `react`, `react-dom`                     | 19.3.1   |
+| `react-router`                           | 8.5.3    |
+| `@tanstack/react-query`                  | 5.108.4  |
+| `@dnd-kit/core` / `@dnd-kit/sortable`    | 6.3.1 / 10.0.0 |
+| `vite` / `@vitejs/plugin-react`          | 8.4.0 / 6.3.0 |
+| `typescript`                             | 7.0.2    |
+
+`@dnd-kit/react` (0.5.x) é a nova API do dnd-kit, mas ainda está abaixo de 1.0; ficamos com `core` + `sortable`.
 
 ## Modelo de dados
 
-| Tabela    | Campos principais                                                                                   | Observações                         |
-|-----------|-----------------------------------------------------------------------------------------------------|-------------------------------------|
-| `usuario` | id, email (único), senha_hash, nome, criado_em                                                      | Senha com BCrypt                    |
-| `quadro`  | id, usuario_id, titulo, criado_em                                                                   | Isolamento por usuário              |
-| `coluna`  | id, quadro_id, nome, posicao                                                                        | A fazer, Em andamento, Concluído    |
-| `tarefa`  | id, quadro_id, coluna_id, titulo, descricao, posicao (numeric), versao, criado_em, atualizado_em    | `versao` para concorrência otimista |
-| `evento`  | id, quadro_id, usuario_id, tarefa_id (nullable), tipo, dados (jsonb), criado_em                     | Histórico de atividades             |
+Migrações: [`V1__esquema_inicial.sql`](../backend/src/main/resources/db/migration/V1__esquema_inicial.sql) e [`V2__prazo_e_prioridade.sql`](../backend/src/main/resources/db/migration/V2__prazo_e_prioridade.sql).
+
+| Tabela    | Campos principais                                                                               | Observações                                                       |
+|-----------|-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
+| `usuario` | id, email, senha_hash, nome, criado_em                                                          | E-mail único sem diferenciar maiúsculas; senha com BCrypt          |
+| `quadro`  | id, usuario_id, titulo, criado_em                                                               | Isolamento por usuário                                            |
+| `coluna`  | id, quadro_id, nome, posicao, criado_em                                                         | Nasce com A fazer, Em andamento, Concluído                        |
+| `tarefa`  | id, quadro_id, coluna_id, titulo, descricao, prazo (date), prioridade, posicao, versao, criado_em, atualizado_em | FK composta garante que a coluna é do mesmo quadro; prazo e prioridade obrigatórios |
+| `evento`  | id, quadro_id, usuario_id, tarefa_id (nullable), tipo, dados (jsonb), criado_em                 | `tarefa_id` vira `NULL` se a tarefa for excluída                  |
 
 ```mermaid
 erDiagram
@@ -39,50 +84,67 @@ erDiagram
     TAREFA |o--o{ EVENTO : referencia
 ```
 
+Excluir um quadro remove colunas, tarefas e eventos em cascata. Excluir um usuário remove seus quadros.
+
 ## Endpoints
 
-| Método | Rota                               | Descrição                                  |
-|--------|------------------------------------|--------------------------------------------|
-| POST   | `/api/auth/registro`               | Cria usuário                               |
-| POST   | `/api/auth/login`                  | Retorna JWT                                |
-| GET    | `/api/quadros`                     | Lista quadros do usuário                   |
-| POST   | `/api/quadros`                     | Cria quadro                                |
-| GET    | `/api/quadros/{id}`                | Quadro com colunas e tarefas               |
-| PUT    | `/api/quadros/{id}`                | Atualiza quadro                            |
-| DELETE | `/api/quadros/{id}`                | Remove quadro                              |
-| POST   | `/api/quadros/{id}/colunas`        | Cria coluna                                |
-| POST   | `/api/quadros/{id}/tarefas`        | Cria tarefa                                |
-| PATCH  | `/api/tarefas/{id}`                | Edita tarefa                               |
-| POST   | `/api/tarefas/{id}/mover`          | Move tarefa (coluna destino + vizinhos)    |
-| GET    | `/api/quadros/{id}/historico`      | Histórico paginado por cursor              |
-| GET    | `/api/quadros/{id}/exportar.csv`   | Exporta tarefas em CSV                     |
+Contrato completo, com corpos e erros, em [api.md](api.md).
+
+| Método | Rota                               | Descrição                                   |
+|--------|------------------------------------|---------------------------------------------|
+| POST   | `/api/auth/registro`               | Cria usuário e devolve token                |
+| POST   | `/api/auth/login`                  | Devolve token                               |
+| GET    | `/api/usuarios/me`                 | Usuário autenticado                         |
+| GET    | `/api/saude`                       | Health check (público)                      |
+| GET    | `/api/quadros`                     | Lista quadros do usuário                    |
+| POST   | `/api/quadros`                     | Cria quadro com 3 colunas padrão            |
+| GET    | `/api/quadros/{id}`                | Quadro com colunas e tarefas                |
+| PUT    | `/api/quadros/{id}`                | Renomeia quadro                             |
+| DELETE | `/api/quadros/{id}`                | Remove quadro                               |
+| POST   | `/api/quadros/{id}/colunas`        | Cria coluna no fim                          |
+| PATCH  | `/api/colunas/{id}`                | Renomeia coluna                             |
+| DELETE | `/api/colunas/{id}`                | Remove coluna vazia                         |
+| POST   | `/api/quadros/{id}/tarefas`        | Cria tarefa no fim de uma coluna            |
+| PATCH  | `/api/tarefas/{id}`                | Edita título/descrição                      |
+| POST   | `/api/tarefas/{id}/mover`          | Move tarefa (coluna destino + vizinhos)     |
+| DELETE | `/api/tarefas/{id}`                | Remove tarefa                               |
+| GET    | `/api/quadros/{id}/historico`      | Histórico paginado por cursor               |
+| GET    | `/api/quadros/{id}/exportar.csv`   | Exporta tarefas em CSV                      |
 
 ## Fluxo: mover uma tarefa
 
-1. O front aplica a mudança na tela imediatamente (atualização otimista).
-2. A API abre uma transação e bloqueia a tarefa com `SELECT ... FOR UPDATE`.
-3. Calcula a nova posição, atualiza a tarefa, incrementa `versao` e insere um `evento`.
-4. Confirma a transação e devolve a tarefa atualizada.
-5. Em caso de erro ou conflito (409), o front restaura o estado anterior.
+1. O front aplica a mudança na tela imediatamente (atualização otimista) e envia `colunaId`, `anteriorId`, `proximoId` e a `versao` que conhece.
+2. A API abre uma transação e bloqueia, nesta ordem, a **coluna destino** e a **tarefa** com `SELECT ... FOR UPDATE`. A ordem fixa evita deadlock.
+3. Se a `versao` enviada difere da atual → `409 CONFLITO_VERSAO`. Se os vizinhos não estão na coluna destino ou estão fora de ordem → `409 VIZINHOS_INVALIDOS`.
+4. O `PosicaoService` calcula a nova posição (reindexando a coluna se necessário), a tarefa é atualizada com `versao = versao + 1` e um evento `TAREFA_MOVIDA` é inserido.
+5. Commit e resposta com a tarefa atualizada. Em erro, o front restaura o estado anterior e recarrega o quadro.
 
 ## Estrutura de pastas
 
 ```
 kanban-tarefas-forense/
 ├── backend/
+│   ├── pom.xml
 │   └── src/
 │       ├── main/
 │       │   ├── java/com/danielnaf/laboratorio/
-│       │   │   ├── auth/          login, registro, JWT
-│       │   │   ├── quadro/        quadros e colunas
-│       │   │   ├── tarefa/        tarefas e regra de posição
-│       │   │   ├── historico/     eventos (histórico de atividades)
-│       │   │   ├── exportacao/    exportação CSV
-│       │   │   ├── usuario/       entidade e repositório de usuário
-│       │   │   ├── seguranca/     configuração do Spring Security
-│       │   │   └── erro/          tratamento global de exceções
-│       │   └── resources/db/migration/   migrações Flyway
+│       │   │   ├── Aplicacao.java  main: Flyway, pool, Tomcat e montagem das dependências
+│       │   │   ├── infra/          Config (variáveis de ambiente), Banco, Transacao, Json
+│       │   │   │   └── http/       ApiServlet, Roteador, Requisicao, Resposta, Servidor (Tomcat)
+│       │   │   ├── erro/           ApiException e conversão para problem+json
+│       │   │   ├── seguranca/      FiltroJwt, JwtService, SenhaService
+│       │   │   ├── auth/           AuthRecurso (registro, login) e DTOs
+│       │   │   ├── usuario/        Usuario, UsuarioDao, UsuarioRecurso (/me)
+│       │   │   ├── quadro/         quadros e colunas: recurso, service, DAOs, DTOs
+│       │   │   ├── tarefa/         tarefas e PosicaoService
+│       │   │   ├── historico/      TipoEvento, EventoDao, HistoricoService
+│       │   │   └── exportacao/     ExportacaoRecurso, CsvWriter
+│       │   └── resources/
+│       │       ├── db/migration/   migrações Flyway
+│       │       └── logback.xml
 │       └── test/java/com/danielnaf/laboratorio/
+│           ├── **/*Test.java       unitários (surefire)
+│           └── **/*IT.java         integração (failsafe + Testcontainers)
 ├── frontend/
 │   └── src/
 │       ├── api/           cliente HTTP (único ponto que conhece as URLs)
@@ -91,29 +153,44 @@ kanban-tarefas-forense/
 │       ├── componentes/   componentes genéricos
 │       └── tipos/         tipos TypeScript da API
 ├── docs/
-│   ├── arquitetura.md
-│   └── adr/
+├── .env.example
 └── docker-compose.yml
 ```
 
 O código é organizado **por feature**, não por camada: tudo que pertence a tarefas fica em `tarefa/`.
 
+## Configuração
+
+Lida de variáveis de ambiente (modelo em [`.env.example`](../.env.example)):
+
+| Variável                 | Padrão                                         | Uso                              |
+|--------------------------|------------------------------------------------|----------------------------------|
+| `PORTA`                  | `8080`                                         | porta HTTP                       |
+| `DB_URL`                 | `jdbc:postgresql://localhost:5432/kanban_forense` | conexão                       |
+| `DB_USUARIO` / `DB_SENHA`| `kanban` / `kanban`                            | credenciais do banco             |
+| `JWT_SEGREDO`            | — (obrigatória)                                | chave HS256, Base64, ≥ 32 bytes  |
+| `JWT_EXPIRACAO_MINUTOS`  | `480`                                          | validade do token                |
+| `FRONTEND_DIR`           | — (opcional)                                   | pasta do `dist/` a ser servida   |
+
 ## Testes
 
-- Unitários: regra de posição (`PosicaoService`) e escrita de CSV.
-- Integração: JUnit 5 + MockMvc + Testcontainers com PostgreSQL real.
+- **Unitários** (`*Test`, `mvn test`): `PosicaoService`, `CsvWriter`, `JwtService`, `Roteador`.
+- **Integração** (`*IT`, `mvn verify`): PostgreSQL 16, Flyway aplicado, Tomcat embutido em porta aleatória e chamadas com `java.net.http.HttpClient`. Inclui o teste de isolamento entre dois usuários e o de conflito de versão. O banco vem do `BancoTeste`: se `TESTE_DB_URL` (e `TESTE_DB_USUARIO`/`TESTE_DB_SENHA`) estiver definida, usa esse PostgreSQL, **apagando o schema `public`**; senão, sobe um contêiner com Testcontainers; sem Docker, os testes são pulados.
+- **Usuário nos testes**: os `*IT` trocam o filtro de autenticação por um que lê o header `X-Usuario`, para simular dois usuários.
+
+Até a autenticação (semana 3), o `FiltroUsuarioDev` atribui toda requisição ao usuário `dev@kanban.local`, criado na inicialização.
 
 ## Cronograma
 
-| Semana | Entrega                                                        |
-|--------|----------------------------------------------------------------|
-| 1      | Modelagem, migrações e CRUD de quadros e tarefas               |
-| 2      | Mover tarefas com regra de posição e transação                 |
-| 3      | Autenticação JWT e isolamento por usuário                      |
-| 4      | Histórico de atividades e exportação CSV                       |
-| 5      | Front-end do quadro com arrastar e soltar                      |
-| 6      | Tema forense, testes de integração e deploy                    |
-| 7–8    | Extras (tempo real, estatísticas, tema alternativo)            |
+| Semana | Entrega                                                                  |
+|--------|--------------------------------------------------------------------------|
+| 1      | `Aplicacao`, Roteador, tratamento de erro, migração V1, CRUD de quadros e colunas |
+| 2      | Tarefas, mover com regra de posição e transação                          |
+| 3      | Autenticação JWT e isolamento por usuário                                |
+| 4      | Histórico de atividades e exportação CSV                                 |
+| 5      | Front-end do quadro com arrastar e soltar                                |
+| 6      | Tema forense, testes de integração, Dockerfile e deploy                  |
+| 7–8    | Extras (tempo real, estatísticas, tema alternativo)                      |
 
 ## Decisões
 

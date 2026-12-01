@@ -1,0 +1,28 @@
+# Changelog
+
+Mudanças relevantes de cada versão. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/) (ver [CONTRIBUTING.md](CONTRIBUTING.md#versões)).
+
+## [Não lançado]
+
+## [0.1.0] - 2026-11-30
+
+Primeira versão: quadros, colunas e tarefas pela API e pela tela, ainda sem autenticação (todas as requisições usam um usuário de desenvolvimento).
+
+### Adicionado
+
+- **Back-end** em Jakarta Servlet 6.1 sobre Tomcat 11 embutido, sem framework: roteador próprio, erros em `application/problem+json` (RFC 9457), JDBC com HikariCP e migrações Flyway.
+- **Quadros e colunas**: criar (com *A fazer*, *Em andamento* e *Concluído*), listar, detalhar, renomear e excluir; coluna só é excluída vazia.
+- **Tarefas**: criar, editar, mover entre colunas e dentro da coluna, excluir; **prazo** (data) e **prioridade** (Baixa, Média, Alta, Urgente) obrigatórios.
+- **Ordenação** por posição com espaçamento e reindexação automática (ADR 001).
+- **Concorrência**: versão por tarefa e `409 CONFLITO_VERSAO`; bloqueio de coluna e tarefa ao mover (ADR 002).
+- **Histórico**: evento gravado na mesma transação de cada escrita (a leitura chega numa próxima versão).
+- **Front-end** em React + Vite + TypeScript: lista de quadros, quadro com arrastar e soltar (mouse, toque e teclado), atualização otimista com desfazer no conflito, editor de tarefa, renomear e excluir colunas e quadros, selos de prioridade e prazo.
+- **Testes**: 43 unitários e 48 de integração com PostgreSQL real (Testcontainers).
+- **Documentação**: escopo, arquitetura, contrato da API, ADRs 001 a 006, guia de contribuição e template de PR.
+
+### Corrigido
+
+- Ordem dos métodos no header `Allow` das respostas `405` agora é sempre alfabética.
+
+[Não lançado]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v0.1.0...develop
+[0.1.0]: https://github.com/daniel-naf/kanban-tarefas-forense/releases/tag/v0.1.0
