@@ -1,0 +1,195 @@
+/* ---- seção de provas (abaixo das colunas) ---- */
+
+.secao-provas {
+  margin-top: 8px;
+  max-width: 880px;
+  padding: 14px 16px 16px;
+  background: var(--cor-coluna);
+  border: 1px solid var(--cor-borda);
+  border-top: 3px solid var(--cor-destaque);
+  border-radius: var(--raio);
+}
+
+.topo-provas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+/* Mesmo estilo de etiqueta técnica das colunas. */
+.topo-provas h2 {
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.nova-prova-botao {
+  margin-left: auto;
+}
+
+.nova-prova {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nova-prova .campo:first-child {
+  flex: 1 1 240px;
+}
+
+.nova-prova input[type='date'] {
+  width: auto;
+}
+
+.nova-prova .erro {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* A lista rola sozinha, sem empurrar a página: o quadro continua no lugar. */
+.lista-provas {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.lista-provas ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vazio-provas {
+  margin: 4px 0 8px;
+  font-size: 0.9rem;
+}
+
+/* ---- uma prova ---- */
+
+.item-prova {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  background: var(--cor-superficie);
+  color: inherit;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.item-prova:hover {
+  background: var(--cor-superficie-alta);
+  border-color: var(--cor-destaque);
+}
+
+/* Bloco de data, como a etiqueta de um frasco: dia grande e mês abreviado. */
+.data-prova {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 46px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  font-family: var(--fonte-mono);
+  line-height: 1.1;
+}
+
+.data-prova .dia {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.data-prova .mes {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cor-link);
+}
+
+.corpo-prova {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.titulo-prova {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.detalhe-prova {
+  font-size: 0.82rem;
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Contagem regressiva: hoje/amanhã em vermelho cheio, a semana em amarelo, o resto discreto. */
+.contagem-iminente {
+  color: var(--cor-destaque-texto);
+  background: var(--cor-destaque);
+  border-color: var(--cor-destaque);
+}
+
+.contagem-semana {
+  color: var(--prazo-proximo);
+}
+
+.contagem-futura {
+  color: var(--cor-texto-suave);
+}
+
+/* ---- realizadas ---- */
+
+.provas-realizadas {
+  margin-top: 12px;
+}
+
+.provas-realizadas summary {
+  cursor: pointer;
+  padding: 4px 0;
+  margin-bottom: 6px;
+  font-family: var(--fonte-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.item-prova-passada .titulo-prova,
+.item-prova-passada .data-prova {
+  opacity: 0.75;
+}
+
+.nota-prova {
+  color: var(--prioridade-media);
+}
+
+.nota-prova.sem-nota {
+  color: var(--cor-texto-suave);
+  border-style: dashed;
+}
+
+.dica-campo {
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}

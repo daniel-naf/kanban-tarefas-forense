@@ -21,6 +21,7 @@ import { FormularioRapido } from '../../componentes/FormularioRapido'
 import { TituloEditavel } from '../../componentes/TituloEditavel'
 import type { Coluna } from '../../tipos/api'
 import { PainelHistorico } from '../historico/PainelHistorico'
+import { SecaoProvas } from '../provas/SecaoProvas'
 import { ConteudoCartao } from './CartaoTarefa'
 import { ColunaDoQuadro } from './ColunaDoQuadro'
 import { EditorTarefa } from './EditorTarefa'
@@ -260,6 +261,8 @@ export function PaginaQuadro() {
           )}
         </DragOverlay>
       </DndContext>
+
+      <SecaoProvas quadroId={id} avisar={setAviso} />
 
       {tarefaAberta && (
         <EditorTarefa

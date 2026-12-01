@@ -64,7 +64,7 @@ Versões estáveis conferidas no Maven Central e no npm em 29/11/2026.
 
 ## Modelo de dados
 
-Migrações: [`V1__esquema_inicial.sql`](../backend/src/main/resources/db/migration/V1__esquema_inicial.sql) e [`V2__prazo_e_prioridade.sql`](../backend/src/main/resources/db/migration/V2__prazo_e_prioridade.sql).
+Migrações: [`V1__esquema_inicial.sql`](../backend/src/main/resources/db/migration/V1__esquema_inicial.sql) , [`V2__prazo_e_prioridade.sql`](../backend/src/main/resources/db/migration/V2__prazo_e_prioridade.sql) e [`V3__provas.sql`](../backend/src/main/resources/db/migration/V3__provas.sql).
 
 | Tabela    | Campos principais                                                                               | Observações                                                       |
 |-----------|-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
@@ -72,7 +72,8 @@ Migrações: [`V1__esquema_inicial.sql`](../backend/src/main/resources/db/migrat
 | `quadro`  | id, usuario_id, titulo, criado_em                                                               | Isolamento por usuário                                            |
 | `coluna`  | id, quadro_id, nome, posicao, criado_em                                                         | Nasce com A fazer, Em andamento, Concluído                        |
 | `tarefa`  | id, quadro_id, coluna_id, titulo, descricao, prazo (date), prioridade, posicao, versao, criado_em, atualizado_em | FK composta garante que a coluna é do mesmo quadro; prazo e prioridade obrigatórios |
-| `evento`  | id, quadro_id, usuario_id, tarefa_id (nullable), tipo, dados (jsonb), criado_em                 | `tarefa_id` vira `NULL` se a tarefa for excluída                  |
+| `prova`   | id, quadro_id, titulo, data (date), conteudo, nota (numeric 0–10), criado_em, atualizado_em      | Fora do kanban: sem coluna nem posição; nota preenchida depois     |
+| `evento`  | id, quadro_id, usuario_id, tarefa_id (nullable), tipo, dados (jsonb), criado_em                 | `tarefa_id` vira `NULL` se a tarefa for excluída; eventos de prova levam o id em `dados` |
 
 ```mermaid
 erDiagram
@@ -80,11 +81,12 @@ erDiagram
     QUADRO ||--o{ COLUNA : contem
     QUADRO ||--o{ TAREFA : contem
     COLUNA ||--o{ TAREFA : agrupa
+    QUADRO ||--o{ PROVA : agenda
     QUADRO ||--o{ EVENTO : registra
     TAREFA |o--o{ EVENTO : referencia
 ```
 
-Excluir um quadro remove colunas, tarefas e eventos em cascata. Excluir um usuário remove seus quadros.
+Excluir um quadro remove colunas, tarefas, provas e eventos em cascata. Excluir um usuário remove seus quadros.
 
 ## Endpoints
 
@@ -108,6 +110,10 @@ Contrato completo, com corpos e erros, em [api.md](api.md).
 | PATCH  | `/api/tarefas/{id}`                | Edita título/descrição                      |
 | POST   | `/api/tarefas/{id}/mover`          | Move tarefa (coluna destino + vizinhos)     |
 | DELETE | `/api/tarefas/{id}`                | Remove tarefa                               |
+| GET    | `/api/quadros/{id}/provas`         | Provas do quadro, por data                  |
+| POST   | `/api/quadros/{id}/provas`         | Agenda prova                                |
+| PATCH  | `/api/provas/{id}`                 | Edita título/data/conteúdo/nota             |
+| DELETE | `/api/provas/{id}`                 | Remove prova                                |
 | GET    | `/api/quadros/{id}/historico`      | Histórico paginado por cursor               |
 | GET    | `/api/quadros/{id}/exportar.csv`   | Exporta tarefas em CSV                      |
 
@@ -137,6 +143,7 @@ kanban-tarefas-forense/
 │       │   │   ├── usuario/        Usuario, UsuarioDao, UsuarioRecurso (/me)
 │       │   │   ├── quadro/         quadros e colunas: recurso, service, DAOs, DTOs
 │       │   │   ├── tarefa/         tarefas e PosicaoService
+│       │   │   ├── prova/          provas (fora do kanban): recurso, service, DAO, DTOs
 │       │   │   ├── historico/      TipoEvento, EventoDao, HistoricoService (cursor), HistoricoRecurso
 │       │   │   └── exportacao/     ExportacaoService, ExportacaoRecurso, CsvWriter
 │       │   └── resources/
@@ -148,7 +155,7 @@ kanban-tarefas-forense/
 ├── frontend/
 │   └── src/
 │       ├── api/           cliente HTTP (único ponto que conhece as URLs)
-│       ├── features/      auth, quadro, historico (o botão de exportar fica no quadro)
+│       ├── features/      auth, quadro, provas, historico (o botão de exportar fica no quadro)
 │       ├── temas/         base.css (estrutura), forense.css (padrão), claro.css e tema.ts (troca e persistência)
 │       ├── componentes/   componentes genéricos
 │       └── tipos/         tipos TypeScript da API

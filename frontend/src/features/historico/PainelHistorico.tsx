@@ -21,6 +21,9 @@ const MARCA: Record<TipoEvento, string> = {
   TAREFA_EDITADA: '✎',
   TAREFA_MOVIDA: '→',
   TAREFA_EXCLUIDA: '✕',
+  PROVA_CRIADA: '＋',
+  PROVA_EDITADA: '✎',
+  PROVA_EXCLUIDA: '✕',
 }
 
 /**

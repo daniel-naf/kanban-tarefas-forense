@@ -8,6 +8,7 @@ Mudanças relevantes de cada versão. Formato baseado em [Keep a Changelog](http
 
 - **Tema forense** (padrão): laboratório escuro com vermelho-sangue, grade milimetrada, colunas como bandejas, cartões com código de amostra e faixa na cor da prioridade, selos como etiquetas; gota no logotipo, respingo na tela de acesso e favicon novo.
 - **Tema claro** alternativo, com botão no cabeçalho; a escolha fica salva e vale para todas as abas.
+- **Provas**: seção abaixo das colunas de cada quadro, fora do kanban. Próximas em ordem de data com contagem regressiva ("Hoje", "Amanhã", "Em 5 dias") e realizadas numa lista recolhível, com a nota (0 a 10). API em `/api/quadros/{id}/provas` e `/api/provas/{id}`, migração V3 e eventos `PROVA_CRIADA`, `PROVA_EDITADA` e `PROVA_EXCLUIDA` no histórico.
 
 ## [0.2.0] - 2026-11-30
 
