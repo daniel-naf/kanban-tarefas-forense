@@ -47,8 +47,8 @@ public abstract class ApiTeste {
     static void iniciarServidor() {
         dataSource = BancoTeste.dataSource();
         // Custo 4 no BCrypt: o mínimo permitido, para os testes não gastarem ~250 ms por hash.
-        servidor = Servidor.iniciar(0, Aplicacao.rotas(dataSource, JSON, JWT, new SenhaService(4)), JSON,
-                new FiltroJwt(JWT));
+        servidor = Servidor.iniciar(0, Aplicacao.rotas(dataSource, JSON, JWT, new SenhaService(4), true), JSON,
+                null, new FiltroJwt(JWT));
     }
 
     @AfterAll

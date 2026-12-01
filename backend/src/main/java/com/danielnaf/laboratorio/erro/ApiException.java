@@ -64,6 +64,10 @@ public class ApiException extends RuntimeException {
                 "Este caminho existe, mas não aceita este método.");
     }
 
+    public static ApiException proibido(String codigo, String detalhe) {
+        return new ApiException(403, codigo, "Proibido", detalhe);
+    }
+
     public static ApiException conflito(String codigo, String detalhe) {
         return new ApiException(409, codigo, "Conflito", detalhe);
     }
