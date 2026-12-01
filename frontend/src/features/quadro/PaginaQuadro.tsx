@@ -3,7 +3,8 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -53,10 +54,14 @@ export function PaginaQuadro() {
     return () => clearTimeout(timer)
   }, [aviso])
 
-  // Mouse/toque: só começa a arrastar depois de 5 px, para um clique continuar sendo clique.
+  // Três jeitos de arrastar: mouse, toque e teclado.
   // Teclado: Tab até o cartão, Espaço para pegar, setas para mover, Espaço para soltar.
   const sensores = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    // Mouse: começa a arrastar depois de 5 px, para um clique continuar sendo clique.
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    // Toque: segurar o cartão por 250 ms. Antes disso, deslizar o dedo rola a tela normalmente;
+    // sem essa espera, rolar o quadro no celular viraria arrastar cartão sem querer.
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
       // Só Espaço pega/solta o cartão; Enter fica livre para abrir o editor.
