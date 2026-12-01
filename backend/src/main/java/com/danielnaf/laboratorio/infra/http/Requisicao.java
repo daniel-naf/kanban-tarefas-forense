@@ -67,10 +67,7 @@ public final class Requisicao {
         }
     }
 
-    /**
-     * Id do usuário autenticado, colocado como atributo da requisição por um filtro
-     * ({@code FiltroUsuarioDev} hoje, {@code FiltroJwt} a partir da autenticação).
-     */
+    /** Id do usuário autenticado, colocado como atributo pelo {@code FiltroJwt}. Sem usuário: {@code 401}. */
     public long usuarioId() {
         if (servlet.getAttribute(ATRIBUTO_USUARIO) instanceof Long id) {
             return id;

@@ -3,6 +3,7 @@ package com.danielnaf.laboratorio.infra;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.StreamWriteFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -34,6 +35,15 @@ public final class Json {
 
     public void escrever(OutputStream saida, Object valor) throws IOException {
         mapper.writeValue(saida, valor);
+    }
+
+    /** Lê um JSON que veio do nosso próprio banco (coluna {@code jsonb}), sem tipo fixo. */
+    public JsonNode arvore(String texto) {
+        try {
+            return mapper.readTree(texto);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("JSON inválido vindo do banco", e);
+        }
     }
 
     /** Para colunas {@code jsonb}: grava com {@code ?::jsonb}. */

@@ -126,6 +126,14 @@ public abstract class ApiTeste {
         return id(corpo(resp));
     }
 
+    /** Cria uma tarefa no fim da coluna, com prazo e prioridade padrão. */
+    protected static long criarTarefa(long usuario, long quadro, long coluna, String titulo) throws Exception {
+        var resp = enviar(usuario, "POST", "/quadros/" + quadro + "/tarefas", JSON.paraTexto(Map.of(
+                "colunaId", coluna, "titulo", titulo, "prazo", "2027-03-15", "prioridade", "MEDIA")));
+        assertThat(resp.statusCode()).isEqualTo(201);
+        return id(corpo(resp));
+    }
+
     /** Id da coluna na posição {@code indice} (0 = primeira) do quadro. */
     protected static long idDaColuna(long quadro, int indice) throws SQLException {
         return numero("SELECT id FROM coluna WHERE quadro_id = %d ORDER BY posicao OFFSET %d LIMIT 1"
