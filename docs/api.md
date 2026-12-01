@@ -32,6 +32,7 @@ Base: `/api`. Corpo em JSON (`application/json; charset=UTF-8`), exceto a export
 | 400    | `JSON_INVALIDO`        | Corpo não é JSON válido ou tem tipo errado                   |
 | 401    | `NAO_AUTENTICADO`      | Token ausente, inválido ou expirado                          |
 | 401    | `CREDENCIAIS_INVALIDAS`| Login com e-mail ou senha errados (mesma resposta para ambos)|
+| 403    | `CADASTRO_FECHADO`     | Registro com `CADASTRO_ABERTO=false`                         |
 | 404    | `NAO_ENCONTRADO`       | Recurso inexistente ou de outro usuário                      |
 | 404    | `ROTA_INEXISTENTE`     | Caminho não mapeado                                          |
 | 405    | `METODO_NAO_PERMITIDO` | Caminho existe, método não                                   |
@@ -83,7 +84,7 @@ Pública.
 { "email": "ana@exemplo.com", "nome": "Ana", "senha": "segredo123" }
 ```
 
-Já devolve a sessão (resposta igual à do login), para o usuário entrar direto. E-mail é gravado em minúsculas; a senha precisa ter de 8 caracteres a 72 bytes (limite do BCrypt). Erros: `400 VALIDACAO`, `409 EMAIL_EM_USO` (também com outras maiúsculas).
+Já devolve a sessão (resposta igual à do login), para o usuário entrar direto. E-mail é gravado em minúsculas; a senha precisa ter de 8 caracteres a 72 bytes (limite do BCrypt). Erros: `400 VALIDACAO`, `409 EMAIL_EM_USO` (também com outras maiúsculas) e `403 CADASTRO_FECHADO` quando a aplicação roda com `CADASTRO_ABERTO=false`.
 
 ### `POST /api/auth/login` → `200`
 
