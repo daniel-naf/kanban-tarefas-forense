@@ -204,8 +204,14 @@
   min-width: 0;
 }
 
-.excluir-quadro {
+.excluir-quadro,
+.acoes-quadro {
   flex-shrink: 0;
+}
+
+.acoes-quadro {
+  display: flex;
+  gap: 8px;
 }
 
 /* O botão de excluir coluna só aparece ao passar o mouse (ou com foco do teclado). */

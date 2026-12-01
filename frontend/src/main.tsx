@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App.tsx'
+import { ProvedorSessao } from './features/auth/ProvedorSessao'
 import './temas/base.css'
 
 // Guarda em memória as respostas da API (cache) e sabe quando buscá-las de novo.
@@ -15,9 +16,11 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <ProvedorSessao>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ProvedorSessao>
     </QueryClientProvider>
   </StrictMode>,
 )

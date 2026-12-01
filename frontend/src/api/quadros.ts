@@ -1,5 +1,5 @@
-import type { Coluna, Prioridade, QuadroDetalhe, QuadroResumo, Tarefa } from '../tipos/api'
-import { requisitar } from './cliente'
+import type { Coluna, PaginaHistorico, Prioridade, QuadroDetalhe, QuadroResumo, Tarefa } from '../tipos/api'
+import { baixar, requisitar } from './cliente'
 
 // Quadros
 export const listarQuadros = () => requisitar<QuadroResumo[]>('/quadros')
@@ -58,3 +58,16 @@ export const editarTarefa = (tarefaId: number, edicao: Edicao) =>
 
 export const excluirTarefa = (tarefaId: number, versao: number) =>
   requisitar<void>(`/tarefas/${tarefaId}?versao=${versao}`, { metodo: 'DELETE' })
+
+// Histórico e exportação
+export const buscarHistorico = (quadroId: number, cursor: string | null) =>
+  requisitar<PaginaHistorico>(
+    `/quadros/${quadroId}/historico?limite=30${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
+  )
+
+/** O fuso do navegador faz as datas do CSV saírem no horário de quem baixou. */
+export const exportarCsv = (quadroId: number) =>
+  baixar(
+    `/quadros/${quadroId}/exportar.csv?fuso=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`,
+    `quadro-${quadroId}.csv`,
+  )

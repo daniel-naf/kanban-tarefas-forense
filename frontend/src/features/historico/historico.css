@@ -1,0 +1,103 @@
+/* ---- painel lateral ---- */
+
+/* O mesmo <dialog> modal, mas encostado na direita e com a altura toda da tela. */
+.dialogo-lateral {
+  margin: 0 0 0 auto;
+  width: min(420px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+
+.dialogo-lateral .dialogo-caixa {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.dialogo-lateral[open] {
+  animation: entrar-da-direita 0.18s ease-out;
+}
+
+@keyframes entrar-da-direita {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogo-lateral[open] {
+    animation: none;
+  }
+}
+
+/* ---- linha do tempo ---- */
+
+.linha-do-tempo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.evento {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.evento:last-child {
+  border-bottom: none;
+}
+
+.marca-evento {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--cor-coluna);
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+}
+
+/* Cor da marca pela ação: criar, editar/renomear, mover, excluir. */
+.evento-criado .marca-evento,
+.evento-criada .marca-evento {
+  color: var(--prioridade-media);
+}
+
+.evento-movida .marca-evento {
+  color: var(--prazo-proximo);
+}
+
+.evento-excluida .marca-evento {
+  color: var(--cor-erro);
+}
+
+.texto-evento {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.detalhe-evento {
+  margin: 2px 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.evento time {
+  display: block;
+  margin-top: 2px;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+}
+
+.carregar-mais {
+  align-self: center;
+  margin-top: 12px;
+}

@@ -11,7 +11,7 @@ O objetivo do projeto inclui entender o que um framework faz por baixo: ciclo de
 - **Jakarta Servlet 6.1** sobre **Tomcat 11 embutido** (`tomcat-embed-core`). `Aplicacao.main()` lê a configuração, roda o Flyway, cria o pool, monta as dependências manualmente e inicia o Tomcat. O artefato é um JAR executável (`maven-shade-plugin`), em vez de um WAR implantado num Tomcat externo.
 - **Front-controller**: um único `ApiServlet` em `/api/*` sobrescreve `service()` e delega a um `Roteador` com rotas declaradas como `rotas.get("/quadros/{id}", quadros::detalhar)`. O roteador extrai os parâmetros de caminho e diferencia `404 ROTA_INEXISTENTE` de `405 METODO_NAO_PERMITIDO`. O Servlet 6.1 já tem `doPatch`, mas como o roteamento é por tabela isso não faz diferença.
 - **Tratamento de erro**: `ApiServlet` captura `ApiException` (status + código) e exceções inesperadas, e escreve `application/problem+json`.
-- **Filtro**: `FiltroJwt` registrado em `/api/*`, ignorando `/api/auth/*`.
+- **Filtro**: `FiltroJwt` registrado em `/api/*`; só identifica o usuário, quem exige login é a rota (ver ADR 006).
 - **Estáticos**: se `FRONTEND_DIR` estiver definido, o `DefaultServlet` serve o build do front em `/`, com fallback para `index.html` nas rotas do React.
 - **Injeção de dependências**: manual, por construtor. Sem contêiner de DI.
 

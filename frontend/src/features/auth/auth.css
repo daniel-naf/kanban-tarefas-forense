@@ -1,0 +1,67 @@
+.pagina-acesso {
+  display: flex;
+  justify-content: center;
+  padding-top: 8vh;
+}
+
+.cartao-acesso {
+  width: min(400px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: calc(var(--raio) * 1.5);
+  box-shadow: var(--sombra-cartao);
+}
+
+.cartao-acesso h1 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+}
+
+.cartao-acesso label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.cartao-acesso small {
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.cartao-acesso .botao {
+  padding: 10px;
+}
+
+.cartao-acesso .erro {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.troca-modo {
+  margin: 0;
+  text-align: center;
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+}
+
+.troca-modo a {
+  color: var(--cor-destaque);
+  font-weight: 600;
+}
+
+/* ---- cabeçalho com o usuário logado ---- */
+
+.usuario-logado {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+}

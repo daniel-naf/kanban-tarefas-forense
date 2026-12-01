@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +14,8 @@ import java.util.Map;
  * Configuração lida de variáveis de ambiente. Um arquivo {@code .env} (no diretório atual ou no pai)
  * serve de fallback para desenvolvimento; variáveis reais do ambiente sempre têm prioridade.
  */
-public record Config(int porta, String dbUrl, String dbUsuario, String dbSenha) {
+public record Config(int porta, String dbUrl, String dbUsuario, String dbSenha, String jwtSegredo,
+                     Duration jwtValidade) {
 
     public static Config carregar() {
         Map<String, String> variaveis = new HashMap<>();
@@ -32,7 +34,18 @@ public record Config(int porta, String dbUrl, String dbUsuario, String dbSenha) 
                 inteiro(v, "PORTA", 8080),
                 texto(v, "DB_URL", "jdbc:postgresql://localhost:5432/kanban_forense"),
                 texto(v, "DB_USUARIO", "kanban"),
-                texto(v, "DB_SENHA", "kanban"));
+                texto(v, "DB_SENHA", "kanban"),
+                obrigatorio(v, "JWT_SEGREDO", "Gere um com 'openssl rand -base64 32' e coloque no .env (ver .env.example)."),
+                Duration.ofMinutes(inteiro(v, "JWT_EXPIRACAO_MINUTOS", 480)));
+    }
+
+    /** Sem valor padrão de propósito: a aplicação não sobe sem um segredo definido. */
+    private static String obrigatorio(Map<String, String> v, String chave, String dica) {
+        String valor = texto(v, chave, null);
+        if (valor == null) {
+            throw new IllegalStateException(chave + " não está definida. " + dica);
+        }
+        return valor;
     }
 
     /** Interpreta linhas {@code CHAVE=valor}; ignora vazias, comentários e aspas externas. */

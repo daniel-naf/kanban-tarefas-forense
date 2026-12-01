@@ -31,6 +31,48 @@ export interface QuadroDetalhe extends QuadroResumo {
   colunas: Coluna[]
 }
 
+export type TipoEvento =
+  | 'QUADRO_CRIADO'
+  | 'QUADRO_RENOMEADO'
+  | 'COLUNA_CRIADA'
+  | 'COLUNA_RENOMEADA'
+  | 'COLUNA_EXCLUIDA'
+  | 'TAREFA_CRIADA'
+  | 'TAREFA_EDITADA'
+  | 'TAREFA_MOVIDA'
+  | 'TAREFA_EXCLUIDA'
+
+/** Item do histórico. `dados` muda conforme o tipo (docs/api.md, "Tipos de evento"). */
+export interface Evento {
+  id: number
+  tipo: TipoEvento
+  /** null para eventos de quadro e coluna, e depois que a tarefa é excluída. */
+  tarefaId: number | null
+  criadoEm: string
+  dados: Record<string, unknown>
+}
+
+export interface PaginaHistorico {
+  itens: Evento[]
+  /** null na última página. */
+  proximoCursor: string | null
+}
+
+export interface Usuario {
+  id: number
+  email: string
+  nome: string
+  criadoEm: string
+}
+
+/** Resposta de login e registro. */
+export interface Sessao {
+  token: string
+  tipo: 'Bearer'
+  expiraEm: string
+  usuario: Usuario
+}
+
 export interface ErroCampo {
   campo: string
   mensagem: string
