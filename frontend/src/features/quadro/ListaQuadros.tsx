@@ -36,6 +36,7 @@ export function ListaQuadros() {
         {quadros.data?.map((q) => (
           <li key={q.id}>
             <Link to={`/quadros/${q.id}`} className="cartao-quadro">
+              <span className="codigo-caso">Caso {String(q.id).padStart(3, '0')}</span>
               <strong>{q.titulo}</strong>
               <small>Criado em {formatoData.format(new Date(q.criadoEm))}</small>
             </Link>

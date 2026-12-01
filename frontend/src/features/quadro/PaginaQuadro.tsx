@@ -254,7 +254,7 @@ export function PaginaQuadro() {
         {/* O cartão que "voa" sob o cursor enquanto é arrastado. */}
         <DragOverlay>
           {tarefaArrastada && (
-            <div className="cartao cartao-arrastando">
+            <div className="cartao cartao-arrastando" data-prioridade={tarefaArrastada.prioridade}>
               <ConteudoCartao tarefa={tarefaArrastada} />
             </div>
           )}

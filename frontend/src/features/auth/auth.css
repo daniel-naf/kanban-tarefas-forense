@@ -1,10 +1,13 @@
 .pagina-acesso {
+  /* O respingo passa um pouco da borda do cartão; em telas estreitas, corta em vez de criar rolagem. */
+  overflow-x: clip;
   display: flex;
   justify-content: center;
   padding-top: 8vh;
 }
 
 .cartao-acesso {
+  position: relative;
   width: min(400px, 100%);
   display: flex;
   flex-direction: column;
@@ -12,8 +15,32 @@
   padding: 28px;
   background: var(--cor-superficie);
   border: 1px solid var(--cor-borda);
+  border-top: 3px solid var(--cor-destaque);
   border-radius: calc(var(--raio) * 1.5);
-  box-shadow: var(--sombra-cartao);
+  box-shadow: var(--sombra-elevada);
+}
+
+/* Respingo decorativo saindo do canto do cartão. */
+.respingo-acesso {
+  position: absolute;
+  top: -46px;
+  right: -52px;
+  width: 132px;
+  height: 132px;
+  color: var(--cor-destaque);
+  opacity: 0.85;
+  pointer-events: none;
+  transform: rotate(14deg);
+}
+
+/* Etiqueta técnica acima do título. */
+.rotulo-acesso {
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
 }
 
 .cartao-acesso h1 {
@@ -51,14 +78,13 @@
 }
 
 .troca-modo a {
-  color: var(--cor-destaque);
+  color: var(--cor-link);
   font-weight: 600;
 }
 
 /* ---- cabeçalho com o usuário logado ---- */
 
 .usuario-logado {
-  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 8px;

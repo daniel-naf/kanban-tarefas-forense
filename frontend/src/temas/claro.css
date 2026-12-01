@@ -1,0 +1,41 @@
+/*
+ * Tema claro (alternativo): mesma identidade, de dia. Fundo claro e o vermelho como destaque.
+ * Ativado com <html data-tema="claro">.
+ */
+[data-tema='claro'] {
+  --cor-fundo: #f3f2f0;
+  --cor-superficie: #ffffff;
+  --cor-superficie-alta: #faf9f7;
+  --cor-coluna: #e8e6e3;
+  --cor-texto: #1f2224;
+  --cor-texto-suave: #5f5b56;
+  --cor-borda: #d6d2cd;
+
+  --cor-destaque: #b3122b;
+  --cor-destaque-forte: #96091f;
+  --cor-destaque-texto: #ffffff;
+  --cor-link: #a10f26;
+
+  --cor-erro: #b42318;
+  --cor-erro-fundo: #fdecea;
+  --cor-erro-borda: #f5c2bd;
+
+  --cor-hover: rgb(0 0 0 / 0.06);
+  --cor-contador: rgb(0 0 0 / 0.08);
+  --cor-veu: rgb(16 18 20 / 0.45);
+  --cor-grade: rgb(0 0 0 / 0.035);
+
+  --sombra-cartao: 0 1px 2px rgb(16 18 20 / 0.1);
+  --sombra-elevada: 0 18px 40px rgb(16 18 20 / 0.25);
+
+  --prioridade-baixa: #64748b;
+  --prioridade-media: #2f5bd3;
+  --prioridade-alta: #c2410c;
+  --prioridade-urgente: #b3122b;
+
+  --prazo-atrasada: #b3122b;
+  --prazo-hoje: #c2410c;
+  --prazo-proximo: #a16207;
+
+  color-scheme: light;
+}

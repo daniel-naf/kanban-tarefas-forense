@@ -8,7 +8,13 @@ export function ConteudoCartao({ tarefa }: { tarefa: Tarefa }) {
   const situacao = situacaoPrazo(tarefa.prazo)
   return (
     <>
-      <p className="titulo-cartao">{tarefa.titulo}</p>
+      <div className="topo-cartao">
+        <p className="titulo-cartao">{tarefa.titulo}</p>
+        {/* Código de amostra: só um jeito "de laboratório" de mostrar o id da tarefa. */}
+        <span className="codigo-amostra" aria-hidden="true">
+          AM-{String(tarefa.id).padStart(4, '0')}
+        </span>
+      </div>
       {tarefa.descricao && <p className="descricao-cartao">{tarefa.descricao}</p>}
       <div className="selos">
         <span className={`selo prioridade-${tarefa.prioridade.toLowerCase()}`}>{rotuloPrioridade(tarefa.prioridade)}</span>
@@ -41,6 +47,7 @@ export function CartaoTarefa({ tarefa, aoAbrir }: Props) {
       // transform: deslocamento calculado pelo dnd-kit para abrir espaço enquanto outro cartão passa.
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={isDragging ? 'cartao cartao-fantasma' : 'cartao'}
+      data-prioridade={tarefa.prioridade}
       {...attributes}
       aria-label={`${tarefa.titulo}. Prioridade ${rotuloPrioridade(tarefa.prioridade)}. Prazo ${textoPrazo(tarefa.prazo)}${
         situacaoPrazo(tarefa.prazo) === 'atrasada' ? ', atrasada' : ''
