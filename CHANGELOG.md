@@ -4,6 +4,20 @@ Mudanças relevantes de cada versão. Formato baseado em [Keep a Changelog](http
 
 ## [Não lançado]
 
+## [1.0.1] - 2026-12-01
+
+Uso no celular.
+
+### Corrigido
+
+- **Layout no celular**: o topo do quadro estourava a largura da tela (o título era espremido até sumir e "Excluir quadro" ficava fora da tela); agora quebra em duas linhas, o cabeçalho mostra só os ícones, as colunas ocupam quase a tela toda e os campos lado a lado se empilham.
+- **Arrastar com o dedo**: segurar o cartão por um instante inicia o arraste; deslizar continua rolando o quadro, sem arrastar cartão sem querer.
+- **Excluir coluna** visível em telas de toque (antes só aparecia com o mouse em cima).
+
+### Alterado
+
+- README reorganizado, com diagramas, tabelas, guia para Windows e Linux e problemas comuns; escopo e cronograma atualizados após a v1.0.0.
+
 ## [1.0.0] - 2026-11-30
 
 MVP completo e publicado: tema forense, provas por quadro e deploy no Render com banco no Neon.
@@ -52,7 +66,8 @@ Primeira versão: quadros, colunas e tarefas pela API e pela tela, ainda sem aut
 
 - Ordem dos métodos no header `Allow` das respostas `405` agora é sempre alfabética.
 
-[Não lançado]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v1.0.0...develop
+[Não lançado]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v1.0.1...develop
+[1.0.1]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/daniel-naf/kanban-tarefas-forense/releases/tag/v0.1.0

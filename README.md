@@ -563,6 +563,7 @@ Versões em [SemVer](https://semver.org/lang/pt-BR/). O que mudou em cada uma es
 
 | Versão | Destaques |
 |---|---|
+| [v1.0.1](https://github.com/daniel-naf/kanban-tarefas-forense/releases/tag/v1.0.1) | Layout para celular e arrastar com o dedo |
 | [v1.0.0](https://github.com/daniel-naf/kanban-tarefas-forense/releases/tag/v1.0.0) | Tema forense e claro, provas, deploy no Render com banco no Neon |
 | [v0.2.0](https://github.com/daniel-naf/kanban-tarefas-forense/releases/tag/v0.2.0) | Contas com login, histórico e exportação CSV |
 | [v0.1.0](https://github.com/daniel-naf/kanban-tarefas-forense/releases/tag/v0.1.0) | Quadros, colunas e tarefas com arrastar e soltar |
