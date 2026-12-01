@@ -2,6 +2,7 @@ package com.danielnaf.laboratorio.infra;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import java.time.Duration;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 
@@ -17,7 +18,11 @@ public final class Banco {
         cfg.setJdbcUrl(url);
         cfg.setUsername(usuario);
         cfg.setPassword(senha);
-        cfg.setMaximumPoolSize(10);
+        cfg.setMaximumPoolSize(5);
+        // Sem uso, o pool fecha as conexões em 1 min e fica vazio. Bancos que "dormem" quando ociosos
+        // (o Neon do plano grátis) só conseguem dormir se ninguém mantiver conexão aberta.
+        cfg.setMinimumIdle(0);
+        cfg.setIdleTimeout(Duration.ofMinutes(1).toMillis());
         // Transações são sempre abertas explicitamente por Transacao.
         cfg.setAutoCommit(true);
         return new HikariDataSource(cfg);
