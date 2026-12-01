@@ -4,6 +4,10 @@ Mudanças relevantes de cada versão. Formato baseado em [Keep a Changelog](http
 
 ## [Não lançado]
 
+## [1.0.0] - 2026-11-30
+
+MVP completo e publicado: tema forense, provas por quadro e deploy no Render com banco no Neon.
+
 ### Adicionado
 
 - **Tema forense** (padrão): laboratório escuro com vermelho-sangue, grade milimetrada, colunas como bandejas, cartões com código de amostra e faixa na cor da prioridade, selos como etiquetas; gota no logotipo, respingo na tela de acesso e favicon novo.
@@ -48,6 +52,7 @@ Primeira versão: quadros, colunas e tarefas pela API e pela tela, ainda sem aut
 
 - Ordem dos métodos no header `Allow` das respostas `405` agora é sempre alfabética.
 
-[Não lançado]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v0.2.0...develop
+[Não lançado]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v1.0.0...develop
+[1.0.0]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/daniel-naf/kanban-tarefas-forense/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/daniel-naf/kanban-tarefas-forense/releases/tag/v0.1.0
