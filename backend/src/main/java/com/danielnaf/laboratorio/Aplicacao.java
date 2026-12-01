@@ -52,8 +52,8 @@ public final class Aplicacao {
         Banco.migrar(dataSource);
 
         Json json = new Json();
-        Servidor servidor = Servidor.iniciar(config.porta(), rotas(dataSource, json, jwt, new SenhaService()), json,
-                new FiltroJwt(jwt));
+        Roteador rotas = rotas(dataSource, json, jwt, new SenhaService(), config.cadastroAberto());
+        Servidor servidor = Servidor.iniciar(config.porta(), rotas, json, config.frontendDir(), new FiltroJwt(jwt));
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             servidor.close();
@@ -61,11 +61,18 @@ public final class Aplicacao {
         }, "desligamento"));
 
         log.info("API ouvindo em http://localhost:{}/api", servidor.porta());
+        if (config.frontendDir() != null) {
+            log.info("Front servido de {} em http://localhost:{}/", config.frontendDir(), servidor.porta());
+        }
+        if (!config.cadastroAberto()) {
+            log.info("Cadastro fechado (CADASTRO_ABERTO=false)");
+        }
         servidor.aguardar();
     }
 
     /** Monta todas as dependências e rotas da API. Usado também pelos testes de integração. */
-    public static Roteador rotas(DataSource dataSource, Json json, JwtService jwt, SenhaService senhas) {
+    public static Roteador rotas(DataSource dataSource, Json json, JwtService jwt, SenhaService senhas,
+                                 boolean cadastroAberto) {
         Transacao transacao = new Transacao(dataSource);
         EventoDao eventos = new EventoDao(json);
         QuadroDao quadroDao = new QuadroDao();
@@ -73,7 +80,7 @@ public final class Aplicacao {
         TarefaDao tarefas = new TarefaDao();
         QuadroService quadros = new QuadroService(transacao, quadroDao, colunas, tarefas, eventos);
         TarefaService tarefaService = new TarefaService(transacao, tarefas, colunas, eventos, new PosicaoService());
-        AuthService auth = new AuthService(transacao, new UsuarioDao(), senhas, jwt);
+        AuthService auth = new AuthService(transacao, new UsuarioDao(), senhas, jwt, cadastroAberto);
 
         Roteador roteador = new Roteador()
                 .get("/saude", req -> {

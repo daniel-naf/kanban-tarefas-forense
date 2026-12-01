@@ -14,7 +14,11 @@ import org.apache.tomcat.util.descriptor.web.FilterMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Tomcat embutido com o {@link ApiServlet} em {@code /api/*}. Porta 0 escolhe uma porta livre (testes). */
+/**
+ * Tomcat embutido com o {@link ApiServlet} em {@code /api/*} e, se houver {@code frontendDir}, o
+ * {@link FrontendServlet} em {@code /}. O {@link FiltroSeguranca} vale para tudo. Porta 0 escolhe uma porta
+ * livre (testes).
+ */
 public final class Servidor implements AutoCloseable {
 
     private static final Logger log = LoggerFactory.getLogger(Servidor.class);
@@ -25,8 +29,11 @@ public final class Servidor implements AutoCloseable {
         this.tomcat = tomcat;
     }
 
-    /** Os filtros são aplicados em {@code /api/*}, na ordem recebida, antes do ApiServlet. */
-    public static Servidor iniciar(int porta, Roteador roteador, Json json, Filter... filtros) {
+    /**
+     * @param frontendDir pasta do build do front; {@code null} = só a API
+     * @param filtros     aplicados em {@code /api/*}, na ordem recebida, antes do ApiServlet
+     */
+    public static Servidor iniciar(int porta, Roteador roteador, Json json, String frontendDir, Filter... filtros) {
         try {
             Path base = Files.createTempDirectory("kanban-tomcat");
             Tomcat tomcat = new Tomcat();
@@ -35,19 +42,22 @@ public final class Servidor implements AutoCloseable {
             tomcat.getConnector();
 
             Context contexto = tomcat.addContext("", base.toAbsolutePath().toString());
+            adicionarFiltro(contexto, "seguranca", new FiltroSeguranca(), "/*");
             for (int i = 0; i < filtros.length; i++) {
-                String nome = "filtro-" + i + "-" + filtros[i].getClass().getSimpleName();
-                FilterDef definicao = new FilterDef();
-                definicao.setFilterName(nome);
-                definicao.setFilter(filtros[i]);
-                contexto.addFilterDef(definicao);
-                FilterMap mapeamento = new FilterMap();
-                mapeamento.setFilterName(nome);
-                mapeamento.addURLPattern("/api/*");
-                contexto.addFilterMap(mapeamento);
+                adicionarFiltro(contexto, "filtro-" + i + "-" + filtros[i].getClass().getSimpleName(), filtros[i],
+                        "/api/*");
             }
             Tomcat.addServlet(contexto, "api", new ApiServlet(roteador, json));
             contexto.addServletMappingDecoded("/api/*", "api");
+            if (frontendDir != null) {
+                Path pasta = Path.of(frontendDir);
+                if (!Files.isRegularFile(pasta.resolve("index.html"))) {
+                    throw new IllegalStateException("FRONTEND_DIR não tem index.html: " + pasta.toAbsolutePath());
+                }
+                // "/" é o mapeamento padrão do servlet: recebe tudo que não for /api/*.
+                Tomcat.addServlet(contexto, "frontend", new FrontendServlet(pasta));
+                contexto.addServletMappingDecoded("/", "frontend");
+            }
 
             tomcat.start();
             return new Servidor(tomcat);
@@ -56,6 +66,17 @@ public final class Servidor implements AutoCloseable {
         } catch (LifecycleException e) {
             throw new IllegalStateException("Falha ao iniciar o Tomcat na porta " + porta, e);
         }
+    }
+
+    private static void adicionarFiltro(Context contexto, String nome, Filter filtro, String padrao) {
+        FilterDef definicao = new FilterDef();
+        definicao.setFilterName(nome);
+        definicao.setFilter(filtro);
+        contexto.addFilterDef(definicao);
+        FilterMap mapeamento = new FilterMap();
+        mapeamento.setFilterName(nome);
+        mapeamento.addURLPattern(padrao);
+        contexto.addFilterMap(mapeamento);
     }
 
     public int porta() {

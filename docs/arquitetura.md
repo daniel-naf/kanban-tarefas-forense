@@ -181,7 +181,10 @@ Lida de variáveis de ambiente (modelo em [`.env.example`](../.env.example)):
 | `DB_USUARIO` / `DB_SENHA`| `kanban` / `kanban`                            | credenciais do banco             |
 | `JWT_SEGREDO`            | — (obrigatória)                                | chave HS256, Base64, ≥ 32 bytes  |
 | `JWT_EXPIRACAO_MINUTOS`  | `480`                                          | validade do token                |
-| `FRONTEND_DIR`           | — (opcional)                                   | pasta do `dist/` a ser servida   |
+| `FRONTEND_DIR`           | — (opcional; `/app/frontend` na imagem)        | pasta do `dist/` servida em `/`  |
+| `CADASTRO_ABERTO`        | `true`                                         | `false` recusa novos cadastros   |
+| `PORT`                   | —                                              | porta, se `PORTA` não vier (Render) |
+| `DATABASE_URL`           | —                                              | `postgres://usuario:senha@host/banco`, usada se `DB_URL` não vier (Render, Neon) |
 
 ## Testes
 

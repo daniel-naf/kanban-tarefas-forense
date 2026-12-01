@@ -1,0 +1,35 @@
+# Acessa o site de tempos em tempos para o serviço grátis do Render não "dormir" (ele dorme após
+# 15 min sem acesso, e o primeiro acesso depois disso demora cerca de 1 min).
+#
+# O ping vai na página inicial (servida pelo Tomcat, sem tocar no banco) e NÃO em /api/saude:
+# assim o banco do Neon pode dormir à vontade e não gasta as horas de processamento do plano grátis.
+#
+# Configuração: Settings → Secrets and variables → Actions → aba Variables → New repository variable
+#   Nome:  URL_SITE
+#   Valor: o endereço do site, sem barra no fim (ex.: https://kanban-forense.onrender.com)
+# Sem a variável, o workflow não faz nada.
+#
+# Limites do GitHub: o horário do agendamento não é garantido (atrasos de 10–30 min acontecem) e,
+# em repositório público sem atividade por 60 dias, o agendamento é desligado (reative na aba Actions).
+name: Manter o site acordado
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  # Botão "Run workflow" na aba Actions, para testar na hora.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: vars.URL_SITE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Acessar a página inicial
+        env:
+          URL_SITE: ${{ vars.URL_SITE }}
+        # --retry cobre o caso de o serviço estar acordando; -f falha o job se a resposta não for 2xx,
+        # o que deixa um "X" vermelho na aba Actions quando o site está fora do ar.
+        run: curl -fsS -o /dev/null --retry 3 --retry-delay 20 --max-time 90 "$URL_SITE/"
