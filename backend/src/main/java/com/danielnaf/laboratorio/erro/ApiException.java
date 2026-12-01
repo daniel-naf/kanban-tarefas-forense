@@ -49,6 +49,11 @@ public class ApiException extends RuntimeException {
                 "Envie um token válido no header Authorization.");
     }
 
+    /** Mesma resposta para e-mail inexistente e senha errada: não revela quais e-mails estão cadastrados. */
+    public static ApiException credenciaisInvalidas() {
+        return new ApiException(401, "CREDENCIAIS_INVALIDAS", "Credenciais inválidas", "E-mail ou senha incorretos.");
+    }
+
     public static ApiException rotaInexistente() {
         return new ApiException(404, "ROTA_INEXISTENTE", "Rota inexistente",
                 "Nenhuma rota corresponde a este caminho.");

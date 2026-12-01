@@ -31,6 +31,21 @@ export interface QuadroDetalhe extends QuadroResumo {
   colunas: Coluna[]
 }
 
+export interface Usuario {
+  id: number
+  email: string
+  nome: string
+  criadoEm: string
+}
+
+/** Resposta de login e registro. */
+export interface Sessao {
+  token: string
+  tipo: 'Bearer'
+  expiraEm: string
+  usuario: Usuario
+}
+
 export interface ErroCampo {
   campo: string
   mensagem: string
